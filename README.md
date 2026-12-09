@@ -1,6 +1,6 @@
-# Fix My Barangay — Citizen Clearance Concierge & Centralized Smart Queue
+# PilaSmart — Citizen Clearance Concierge & Centralized Smart Queue
 
-**Build for the Bayan: PH Public Sector AI Hackathon (Challenge 2 Prototype)**
+**Team Counter Two · Build for the Bayan: PH Public Sector AI Hackathon (Challenge 2 Prototype)**
 
 > **PROTOTYPE — SYNTHETIC / MOCK DATA ONLY.** Not an official LGU or Philippine government system.
 

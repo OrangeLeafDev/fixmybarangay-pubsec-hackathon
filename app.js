@@ -13,7 +13,7 @@ let currentWizardStep = 1;
 
 const I18N = {
   taglish: {
-    appTitle: "Fix My Barangay",
+    appTitle: "PilaSmart",
     appSubtitle: "AI-Powered Citizen Clearance Concierge & Centralized Smart Queue",
     tabOnline: "Online Portal",
     tabKiosk: "Barangay Kiosk",
@@ -139,7 +139,7 @@ const I18N = {
     greeting: "Magandang araw po! Ano po ang kailangan ninyong clearance today? Pwede po kayo mag-Taglish or English."
   },
   en: {
-    appTitle: "Fix My Barangay",
+    appTitle: "PilaSmart",
     appSubtitle: "AI-Powered Citizen Clearance Concierge & Centralized Smart Queue",
     tabOnline: "Online Portal",
     tabKiosk: "Barangay Kiosk",
