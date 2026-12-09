@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fix My Barangay — Staff &amp; Officer Admin</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="app-header top-chrome" role="banner">
+    <div class="brand">
+      <div class="brand-badge">🛡️</div>
+      <div>
+        <div class="brand-title-row">
+          <h1 data-i18n="adminTitle">Fix My Barangay — Staff &amp; Officer Portal</h1>
+          <span class="pill pill-warn" data-i18n="protoBannerAdmin">⚠️ PROTOTYPE · MOCK DATA</span>
+        </div>
+        <p class="subtitle" data-i18n="adminSubtitle">Centralized Smart Queue, Assisted Walk-In &amp; Human-in-the-Loop Verification</p>
+      </div>
+    </div>
+
+    <div class="banner-controls">
+      <a href="index.html" class="btn-secondary btn-sm" style="text-decoration:none;" data-i18n="linkCitizen">← Citizen Portal</a>
+      <div class="lang-switch lang-switch-light" role="group" aria-label="Language">
+        <button type="button" class="lang-opt active" data-lang="taglish">🇵🇭 Taglish</button>
+        <button type="button" class="lang-opt" data-lang="en">🌐 English</button>
+      </div>
+      <button id="resetDemoBtn" class="btn-secondary btn-sm" type="button" data-i18n="btnResetDemo">↺ Reset</button>
+      <span id="adminStatusPill" class="pill pill-warn">🔒 Locked</span>
+      <button id="lockAdminBtn" class="btn-secondary btn-sm hidden" type="button" data-i18n="btnLock">Lock</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Officer PIN Gate -->
+    <section id="pinGate" class="card" style="max-width:440px;margin:24px auto;">
+      <h2 data-i18n="gateTitle">Barangay Officer Sign-In (Prototype)</h2>
+      <p class="muted" data-i18n="gateDesc">I-enter ang demo Officer PIN (1234) para ma-access ang centralized queue at ma-approve ang draft clearances.</p>
+      <form id="pinForm" class="stack-form">
+        <label>
+          <span data-i18n="gatePinLbl">Officer PIN</span>
+          <input id="pinInput" type="password" inputmode="numeric" placeholder="1234" required />
+        </label>
+        <div id="pinError" class="muted hidden" style="color:var(--danger-text);" data-i18n="gateErr">Invalid PIN (demo PIN: 1234)</div>
+        <button class="btn-primary" type="submit" data-i18n="gateBtn">Unlock Staff Dashboard</button>
+      </form>
+    </section>
+
+    <!-- Admin Dashboard -->
+    <section id="adminDashboard" class="hidden">
+      <div class="stats-row" id="queueStats"></div>
+
+      <div class="grid-2">
+        <div class="stack-col">
+          <div class="card">
+            <div class="card-header">
+              <h2 data-i18n="staffQueueTitle">Centralized Smart Queue</h2>
+              <span class="pill pill-info" data-i18n="staffSyncPill">Live Sync (All 4 Channels)</span>
+            </div>
+            <div class="table-wrap">
+              <table class="queue-table">
+                <thead>
+                  <tr>
+                    <th data-i18n="thTicket">Ticket</th>
+                    <th data-i18n="thApplicant">Applicant (Mock)</th>
+                    <th data-i18n="thChannel">Channel</th>
+                    <th data-i18n="thStage">Stage</th>
+                    <th data-i18n="thAction">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="queueTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 data-i18n="walkinTitle">Assisted Walk-In Entry (Staff Mode)</h3>
+            <form id="walkinForm" class="stack-form">
+              <div class="row-2">
+                <input id="walkinName" type="text" placeholder="Applicant Name (Synthetic)" required />
+                <select id="walkinService">
+                  <option value="Barangay Clearance">Barangay Clearance</option>
+                  <option value="Business Clearance">Business Clearance</option>
+                  <option value="Certificate of Residency">Certificate of Residency</option>
+                </select>
+              </div>
+              <div class="row-2">
+                <input id="walkinAddress" type="text" placeholder="Address (e.g. 123 Sample St.)" required />
+                <input id="walkinBirthDate" type="date" value="1995-01-15" required />
+              </div>
+              <div class="row-3">
+                <select id="walkinSex">
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                  <option value="Prefer not to say">Prefer not to say</option>
+                </select>
+                <select id="walkinCivilStatus">
+                  <option value="Single">Single</option>
+                  <option value="Married">Married</option>
+                  <option value="Widowed">Widowed</option>
+                  <option value="Separated">Separated</option>
+                </select>
+                <input id="walkinReligion" type="text" placeholder="Religion (e.g. Roman Catholic)" value="Roman Catholic" required />
+              </div>
+              <div class="privacy-box">
+                <div class="upload-top">
+                  <strong data-i18n="privacyTitle">Data Privacy Act Consent (RA 10173)</strong>
+                </div>
+                <label class="checkbox-inline">
+                  <input id="walkinPrivacyConsent" type="checkbox" required />
+                  <span data-i18n="privacyNoticeStaff">Nakuha ang Data Privacy Act (RA 10173) consent ng aplikante.</span>
+                </label>
+              </div>
+              <div id="walkinFormError" class="form-error hidden" role="alert"></div>
+              <div class="row-2">
+                <label class="checkbox-inline">
+                  <input id="walkinComplete" type="checkbox" checked />
+                  <span data-i18n="walkinCompleteLbl">Requirements Complete (Service Queue)</span>
+                </label>
+                <button class="btn-secondary" type="submit" data-i18n="walkinBtn">+ Add Assisted Walk-In</button>
+              </div>
+            </form>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <h2 data-i18n="historyTitle">Application History (Past Applicants)</h2>
+              <button id="exportArchiveBtn" class="btn-secondary btn-sm" type="button" data-i18n="btnExportCsv">⬇ Export CSV</button>
+            </div>
+            <div class="row-2" style="margin-bottom:10px;">
+              <input id="archiveSearch" type="text" placeholder="Search name, ticket, or address..." />
+              <select id="archiveServiceFilter">
+                <option value="">All Services</option>
+                <option value="Barangay Clearance">Barangay Clearance</option>
+                <option value="Business Clearance">Business Clearance</option>
+                <option value="Certificate of Residency">Certificate of Residency</option>
+              </select>
+            </div>
+            <div class="table-wrap">
+              <table class="queue-table">
+                <thead>
+                  <tr>
+                    <th data-i18n="thTicket">Ticket</th>
+                    <th data-i18n="thApplicant">Applicant (Mock)</th>
+                    <th data-i18n="thService">Service</th>
+                    <th data-i18n="thProcessed">Processed</th>
+                    <th data-i18n="thAction">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="archiveTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 data-i18n="officerTitle">Officer Verification &amp; Draft Clearance</h2>
+            <span class="pill pill-warn" data-i18n="officerBadge">Human-in-the-Loop</span>
+          </div>
+          <div id="officerReviewBox">
+            <p class="muted" data-i18n="officerHint">Select an applicant from the queue to inspect extracted mock ID fields, verify residency, and approve/return the draft clearance.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="queue-store.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>

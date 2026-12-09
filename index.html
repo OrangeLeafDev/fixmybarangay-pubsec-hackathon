@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fix My Barangay — Citizen Clearance &amp; Smart Queue Prototype</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="app-header top-chrome" role="banner">
+    <div class="brand">
+      <div class="brand-badge">🏛️</div>
+      <div>
+        <div class="brand-title-row">
+          <h1 data-i18n="appTitle">Fix My Barangay</h1>
+          <span class="pill pill-warn" data-i18n="protoBanner">⚠️ PROTOTYPE · MOCK DATA ONLY</span>
+        </div>
+        <p class="subtitle" data-i18n="appSubtitle">AI-Powered Citizen Clearance Concierge &amp; Centralized Smart Queue</p>
+      </div>
+    </div>
+
+    <nav class="mode-tabs" aria-label="Access Channels">
+      <button class="mode-tab active" data-mode="online" type="button">🌐 <span data-i18n="tabOnline">Online Portal</span></button>
+      <button class="mode-tab" data-mode="kiosk" type="button">🖥️ <span data-i18n="tabKiosk">Barangay Kiosk</span></button>
+      <button class="mode-tab" data-mode="qr" type="button">📱 <span data-i18n="tabQr">QR Access</span></button>
+    </nav>
+
+    <div class="banner-controls">
+      <button id="openGuideBtn" class="btn-secondary btn-sm" type="button" data-i18n="btnGuide">📖 Start Guide</button>
+      <div class="lang-switch lang-switch-light" role="group" aria-label="Language">
+        <button type="button" class="lang-opt active" data-lang="taglish">🇵🇭 Taglish</button>
+        <button type="button" class="lang-opt" data-lang="en">🌐 English</button>
+      </div>
+      <button id="resetDemoBtn" class="btn-secondary btn-sm" type="button" data-i18n="btnResetDemo" title="Reset sample queue data">↺ Reset</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ==================== 1. ONLINE PORTAL ==================== -->
+    <section id="mode-online" class="mode-panel active">
+      <div class="grid-2">
+        <!-- Left: AI Concierge + Form -->
+        <div class="card">
+          <div class="card-header">
+            <h2 data-i18n="conciergeTitle">Barangay AI Concierge</h2>
+            <span class="pill pill-info" data-i18n="groundedBadge">Grounded in Mock Brgy. Rules</span>
+          </div>
+
+          <div id="chatLog" class="chat-log" aria-live="polite"></div>
+
+          <div class="chat-chips">
+            <button class="chat-chip" type="button" data-i18n="chipReq" data-prompt-taglish="Anong requirements?" data-prompt-en="What are the requirements?">Anong requirements?</button>
+            <button class="chat-chip" type="button" data-i18n="chipMissing" data-prompt-taglish="Anong kulang ko?" data-prompt-en="What am I missing?">Anong kulang ko?</button>
+            <button class="chat-chip" type="button" data-i18n="chipOfw" data-prompt-taglish="Para sa abroad / OFW employment" data-prompt-en="For abroad / OFW employment">Abroad / OFW?</button>
+            <button class="chat-chip" type="button" data-i18n="chipRa" data-prompt-taglish="Ano ang RA 10173?" data-prompt-en="What is RA 10173?">RA 10173?</button>
+          </div>
+          <div class="chat-composer">
+            <input id="chatInput" type="text" data-i18n-placeholder="phChatInput" placeholder="Magtanong sa Barangay AI Concierge (Taglish or EN)..." />
+            <button id="chatSendBtn" class="btn-primary btn-sm" type="button" data-i18n="btnChatSend">Tanong</button>
+          </div>
+
+          <form id="conciergeForm" class="stack-form">
+            <div class="row-2">
+              <label>
+                <span data-i18n="lblBarangay">Barangay (Mock)</span>
+                <select id="inBarangay" required>
+                  <option value="Barangay Central (Sample)">Barangay Central (Sample)</option>
+                  <option value="Barangay San Isidro (Sample)">Barangay San Isidro (Sample)</option>
+                  <option value="Barangay Mabuhay (Sample)">Barangay Mabuhay (Sample)</option>
+                </select>
+              </label>
+              <label>
+                <span data-i18n="lblService">Requested Service</span>
+                <select id="inService" required>
+                  <option value="Barangay Clearance">Barangay Clearance (Counter 1)</option>
+                  <option value="Business Clearance">Business Clearance (Counter 2)</option>
+                  <option value="Certificate of Residency">Certificate of Residency (Counter 3)</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="row-2">
+              <label>
+                <span data-i18n="lblName">Applicant Name (Synthetic)</span>
+                <input id="inName" type="text" data-i18n-placeholder="phName" placeholder="hal. Juan Dela Cruz (Sample)" required />
+              </label>
+              <label>
+                <span data-i18n="lblPurpose">Purpose</span>
+                <select id="inPurpose" required>
+                  <option value="Employment (Local)">Employment (Local)</option>
+                  <option value="Employment (Abroad / OFW)">Employment (Abroad / OFW)</option>
+                  <option value="Bank / Financial Account">Bank / Financial Account</option>
+                  <option value="Postal / National ID">Postal / National ID</option>
+                  <option value="Small Business Permit">Small Business Permit</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="row-2">
+              <label>
+                <span data-i18n="lblAddress">Address (Synthetic)</span>
+                <input id="inAddress" type="text" data-i18n-placeholder="phAddress" placeholder="hal. 123 Sample St., Purok 2" required />
+              </label>
+              <label>
+                <span data-i18n="lblBirthDate">Birth Date</span>
+                <input id="inBirthDate" type="date" value="1998-05-15" required />
+              </label>
+            </div>
+
+            <div class="row-3">
+              <label>
+                <span data-i18n="lblSex">Sex</span>
+                <select id="inSex" required>
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                  <option value="Prefer not to say">Prefer not to say</option>
+                </select>
+              </label>
+              <label>
+                <span data-i18n="lblCivilStatus">Marital / Civil Status</span>
+                <select id="inCivilStatus" required>
+                  <option value="Single">Single</option>
+                  <option value="Married">Married</option>
+                  <option value="Widowed">Widowed</option>
+                  <option value="Separated">Separated</option>
+                </select>
+              </label>
+              <label>
+                <span data-i18n="lblReligion">Religion</span>
+                <input id="inReligion" type="text" list="religionList" placeholder="e.g. Roman Catholic" value="Roman Catholic" required />
+              </label>
+            </div>
+            <datalist id="religionList">
+              <option value="Roman Catholic"></option>
+              <option value="Islam"></option>
+              <option value="Iglesia ni Cristo"></option>
+              <option value="Protestant / Christian"></option>
+              <option value="Prefer not to say"></option>
+            </datalist>
+
+            <label>
+              <span data-i18n="lblNotes">Ask Concierge / Residency Note (Taglish or EN)</span>
+              <textarea id="inNotes" rows="2" data-i18n-placeholder="phNotes" placeholder="hal. Magandang araw po, 2 years na akong nakatira sa Sample St. para sa employment clearance." required></textarea>
+            </label>
+
+            <!-- Mock ID Upload / Sample Loader -->
+            <div class="upload-box">
+              <div class="upload-top">
+                <strong data-i18n="lblIdUpload">Mock ID &amp; Proof of Residency Check</strong>
+                <button id="loadSampleIdBtn" class="btn-secondary btn-sm" type="button" data-i18n="btnLoadSample">Load Sample Mock ID</button>
+              </div>
+              <input id="inIdFile" type="file" accept="image/*,.pdf" />
+              <div id="idCheckResult" class="id-result hidden"></div>
+            </div>
+
+            <!-- Adaptive Applicant Signature -->
+            <div class="signature-box">
+              <div class="upload-top">
+                <strong data-i18n="lblSignature">Applicant Signature (Touch / Upload)</strong>
+                <div class="banner-controls">
+                  <button id="toggleSigModeBtn" class="btn-secondary btn-sm" type="button">Switch to Draw</button>
+                  <button id="sampleSigBtn" class="btn-secondary btn-sm" type="button" data-i18n="btnSampleSig">Sample Sig</button>
+                </div>
+              </div>
+              <div id="sigUploadWrap">
+                <input id="inSigFile" type="file" accept="image/*" />
+              </div>
+              <div id="sigDrawWrap" class="hidden">
+                <canvas id="inSigPad" class="sig-pad" width="460" height="110"></canvas>
+                <div class="actions-row" style="margin-top:6px;">
+                  <button id="clearInSigBtn" class="btn-secondary btn-sm" type="button" data-i18n="btnClear">Clear</button>
+                </div>
+              </div>
+              <img id="inSigPreview" class="sig-preview hidden" alt="Signature preview" />
+            </div>
+
+            <!-- RA 10173 Data Privacy Consent -->
+            <div class="privacy-box">
+              <div class="upload-top">
+                <strong data-i18n="privacyTitle">Data Privacy Act Consent (RA 10173)</strong>
+              </div>
+              <label class="checkbox-inline">
+                <input id="inPrivacyConsent" type="checkbox" required />
+                <span data-i18n="privacyNotice">Sumasang-ayon ako na i-process ng barangay ang aking (synthetic) personal information para sa clearance pre-screening at queue assignment alinsunod sa Data Privacy Act of 2012 (Republic Act No. 10173).</span>
+              </label>
+              <details class="privacy-details">
+                <summary data-i18n="privacySummary">Ano ang sakop ng RA 10173? (Pindutin para mabasa)</summary>
+                <ul class="privacy-points">
+                  <li><strong data-i18n="privacyPt1Lbl">Para sa clearance lang:</strong> <span data-i18n="privacyPt1Body">Gagamitin lang ang info para sa clearance screening at queue ticket.</span></li>
+                  <li><strong data-i18n="privacyPt2Lbl">Walang pagpasa sa iba:</strong> <span data-i18n="privacyPt2Body">Hindi ibebenta o ipapasa sa iba outside the barangay clearance flow.</span></li>
+                  <li><strong data-i18n="privacyPt3Lbl">May officer at karapatan mo:</strong> <span data-i18n="privacyPt3Body">Officer ang magve-verify, at pwede mong ipa-correct o i-withdraw ang request.</span></li>
+                </ul>
+              </details>
+            </div>
+
+            <!-- Security Guardrails Row -->
+            <div class="security-bar">
+              <label class="checkbox-inline">
+                <input id="inCaptcha" type="checkbox" checked />
+                <span data-i18n="captchaLbl">reCAPTCHA v3 verified (mock)</span>
+              </label>
+              <span id="armorStatus" class="pill pill-ok" data-i18n="armorReady">🛡️ Model Armor: Ready</span>
+            </div>
+
+            <div id="onlineFormError" class="form-error hidden" role="alert"></div>
+
+            <div class="actions-row">
+              <button id="screenBtn" class="btn-secondary" type="button" data-i18n="btnScreen">Pre-Screen with AI</button>
+              <button id="submitAppBtn" class="btn-primary" type="submit" data-i18n="btnSubmit">Submit &amp; Get Queue Ticket</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Right: Live Ticket & Grounded Rule Citations -->
+        <div class="stack-col">
+          <div id="ticketCard" class="card ticket-card">
+            <div class="card-header">
+              <h2 data-i18n="ticketTitle">Your Digital Queue Ticket</h2>
+              <span class="pill pill-warn" id="ticketChannelPill">Online Portal</span>
+            </div>
+            <div id="ticketBody" class="ticket-empty">
+              <p data-i18n="ticketEmpty">Complete pre-screening and submit to receive your queue number and draft clearance.</p>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 data-i18n="rulesTitle">Grounded Eligibility Rules (Mock LGU Policy)</h3>
+            <ul class="rule-list">
+              <li><strong data-i18n="rule1Lbl">Rule § 1.1 (Residency):</strong> <span data-i18n="rule1Body">Dapat nakatira sa barangay nang hindi bababa sa 6 buwan (synthetic self-declaration + proof).</span></li>
+              <li><strong data-i18n="rule2Lbl">Rule § 1.2 (Readable ID):</strong> <span data-i18n="rule2Body">Hindi expired na mock government/school/barangay ID na pumasa sa readability at expiry check.</span></li>
+              <li><strong data-i18n="rule3Lbl">Rule § 2.1 (Human-in-the-Loop):</strong> <span data-i18n="rule3Body">Pre-screening lang ang AI; kailangan ng verification ng barangay officer bago mag-issue.</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. BARANGAY KIOSK MODE ==================== -->
+    <section id="mode-kiosk" class="mode-panel">
+      <div class="card kiosk-shell">
+        <div class="kiosk-header">
+          <span class="pill pill-info" data-i18n="kioskBadge">🖥️ SELF-SERVICE KIOSK MODE (LOW-BANDWIDTH)</span>
+          <h2 data-i18n="kioskTitle">Touchscreen Walk-In Registration</h2>
+          <p data-i18n="kioskSub">No smartphone required. Tap your service below to enter the centralized queue.</p>
+        </div>
+
+        <form id="kioskForm" class="kiosk-form">
+          <div class="kiosk-services" role="radiogroup" aria-label="Select Service">
+            <label class="kiosk-tile">
+              <input type="radio" name="kioskService" value="Barangay Clearance" checked />
+              <span>📄 Barangay Clearance<small>Counter 1</small></span>
+            </label>
+            <label class="kiosk-tile">
+              <input type="radio" name="kioskService" value="Business Clearance" />
+              <span>🏪 Business Clearance<small>Counter 2</small></span>
+            </label>
+            <label class="kiosk-tile">
+              <input type="radio" name="kioskService" value="Certificate of Residency" />
+              <span>🏠 Certificate of Residency<small>Counter 3</small></span>
+            </label>
+          </div>
+
+          <div class="row-2">
+            <label>
+              <span data-i18n="lblName">Applicant Name (Synthetic)</span>
+              <input id="kioskName" type="text" class="input-lg" placeholder="e.g. Maria Santos (Sample)" required />
+            </label>
+            <label>
+              <span data-i18n="lblPurpose">Purpose</span>
+              <select id="kioskPurpose" class="input-lg" required>
+                <option value="Employment (Local)">Employment (Local)</option>
+                <option value="Employment (Abroad / OFW)">Employment (Abroad / OFW)</option>
+                <option value="Bank / Financial Account">Bank / Financial Account</option>
+                <option value="Postal / National ID">Postal / National ID</option>
+                <option value="Small Business Permit">Small Business Permit</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="row-2">
+            <label>
+              <span data-i18n="lblAddress">Address (Synthetic)</span>
+              <input id="kioskAddress" type="text" class="input-lg" placeholder="e.g. 123 Sample St., Purok 2" required />
+            </label>
+            <label>
+              <span data-i18n="lblBirthDate">Birth Date</span>
+              <input id="kioskBirthDate" type="date" class="input-lg" value="1998-05-15" required />
+            </label>
+          </div>
+
+          <div class="row-3">
+            <label>
+              <span data-i18n="lblSex">Sex</span>
+              <select id="kioskSex" class="input-lg" required>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Prefer not to say">Prefer not to say</option>
+              </select>
+            </label>
+            <label>
+              <span data-i18n="lblCivilStatus">Marital / Civil Status</span>
+              <select id="kioskCivilStatus" class="input-lg" required>
+                <option value="Single">Single</option>
+                <option value="Married">Married</option>
+                <option value="Widowed">Widowed</option>
+                <option value="Separated">Separated</option>
+              </select>
+            </label>
+            <label>
+              <span data-i18n="lblReligion">Religion</span>
+              <input id="kioskReligion" type="text" class="input-lg" list="religionList" value="Roman Catholic" required />
+            </label>
+          </div>
+
+          <div class="signature-box">
+            <div class="upload-top">
+              <strong data-i18n="lblKioskSignature">Touchscreen Signature</strong>
+              <div class="banner-controls">
+                <button id="kioskSampleSigBtn" class="btn-secondary btn-sm" type="button" data-i18n="btnSampleSig">Sample Sig</button>
+                <button id="clearKioskSigBtn" class="btn-secondary btn-sm" type="button" data-i18n="btnClear">Clear</button>
+              </div>
+            </div>
+            <canvas id="kioskSigPad" class="sig-pad" width="680" height="110"></canvas>
+          </div>
+
+          <div class="row-2">
+            <label class="checkbox-inline">
+              <input id="kioskHasId" type="checkbox" checked />
+              <span data-i18n="kioskIdScanned">Mock ID scanned at kiosk terminal (Readable &amp; Unexpired)</span>
+            </label>
+            <label class="checkbox-inline">
+              <input id="kioskPriority" type="checkbox" />
+              <span data-i18n="kioskPriorityLbl">Senior Citizen / PWD / Pregnant Priority Lane</span>
+            </label>
+          </div>
+
+          <div class="privacy-box">
+            <div class="upload-top">
+              <strong data-i18n="privacyTitle">Data Privacy Act Consent (RA 10173)</strong>
+            </div>
+            <label class="checkbox-inline">
+              <input id="kioskPrivacyConsent" type="checkbox" required />
+              <span data-i18n="privacyNoticeKiosk">Sumasang-ayon ako na i-process ng barangay ang aking (synthetic) info para sa queue at clearance alinsunod sa Data Privacy Act of 2012 (RA 10173).</span>
+            </label>
+            <details class="privacy-details">
+              <summary data-i18n="privacySummary">Ano ang sakop ng RA 10173? (Pindutin para mabasa)</summary>
+              <ul class="privacy-points">
+                <li><strong data-i18n="privacyPt1Lbl">Para sa clearance lang:</strong> <span data-i18n="privacyPt1Body">Gagamitin lang ang info para sa clearance screening at queue ticket.</span></li>
+                <li><strong data-i18n="privacyPt2Lbl">Walang pagpasa sa iba:</strong> <span data-i18n="privacyPt2Body">Hindi ibebenta o ipapasa sa iba outside the barangay clearance flow.</span></li>
+                <li><strong data-i18n="privacyPt3Lbl">May officer at karapatan mo:</strong> <span data-i18n="privacyPt3Body">Officer ang magve-verify, at pwede mong ipa-correct o i-withdraw ang request.</span></li>
+              </ul>
+            </details>
+          </div>
+
+          <div id="kioskFormError" class="form-error hidden" role="alert"></div>
+
+          <button class="btn-primary btn-xl" type="submit" data-i18n="kioskSubmit">🎫 Print / Issue Kiosk Queue Ticket</button>
+        </form>
+
+        <div id="kioskReceipt" class="kiosk-receipt hidden"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. QR CODE ACCESS ==================== -->
+    <section id="mode-qr" class="mode-panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2 data-i18n="qrTitle">📱 Barangay Hall QR Poster</h2>
+          <p data-i18n="qrDesc">Citizens scan this QR code posted at the barangay gate or bulletin board to jump straight into the Online Portal — no app install needed.</p>
+          <div class="qr-poster">
+            <div class="qr-box" id="qrVisual" aria-label="Simulated QR Code">
+              <!-- Simple crisp SVG QR-style matrix -->
+              <svg viewBox="0 0 120 120" width="160" height="160" role="img" aria-label="Mock QR Code">
+                <rect width="120" height="120" fill="#fff"/>
+                <rect x="8" y="8" width="28" height="28" fill="#111"/><rect x="13" y="13" width="18" height="18" fill="#fff"/><rect x="18" y="18" width="8" height="8" fill="#111"/>
+                <rect x="84" y="8" width="28" height="28" fill="#111"/><rect x="89" y="13" width="18" height="18" fill="#fff"/><rect x="94" y="18" width="8" height="8" fill="#111"/>
+                <rect x="8" y="84" width="28" height="28" fill="#111"/><rect x="13" y="89" width="18" height="18" fill="#fff"/><rect x="18" y="94" width="8" height="8" fill="#111"/>
+                <rect x="44" y="12" width="8" height="8" fill="#111"/><rect x="60" y="12" width="12" height="8" fill="#111"/>
+                <rect x="48" y="28" width="16" height="8" fill="#111"/><rect x="44" y="44" width="8" height="16" fill="#111"/>
+                <rect x="60" y="48" width="16" height="8" fill="#111"/><rect x="84" y="44" width="12" height="12" fill="#111"/>
+                <rect x="12" y="48" width="12" height="8" fill="#111"/><rect x="28" y="56" width="8" height="16" fill="#111"/>
+                <rect x="48" y="68" width="12" height="12" fill="#111"/><rect x="68" y="64" width="12" height="8" fill="#111"/>
+                <rect x="88" y="68" width="20" height="8" fill="#111"/><rect x="48" y="88" width="16" height="8" fill="#111"/>
+                <rect x="72" y="88" width="12" height="20" fill="#111"/><rect x="92" y="96" width="16" height="12" fill="#111"/>
+              </svg>
+            </div>
+            <div class="qr-meta">
+              <strong data-i18n="qrScanLbl">Scan to Apply: Barangay Central (Sample)</strong>
+              <code id="qrDeepLink">?mode=online&amp;channel=qr</code>
+              <button id="simulateQrScanBtn" class="btn-primary" type="button" data-i18n="qrBtn">Simulate QR Scan → Open Portal</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 data-i18n="qrFlowTitle">How All 4 Channels Converge</h3>
+          <ol class="flow-list">
+            <li data-i18n="qrFlow1"><strong>Online Portal:</strong> Home/mobile browser submission.</li>
+            <li data-i18n="qrFlow2"><strong>Barangay Kiosk:</strong> Walk-in touchscreen self-service.</li>
+            <li data-i18n="qrFlow3"><strong>QR Code:</strong> Instant mobile entry from physical posters.</li>
+            <li data-i18n="qrFlow4"><strong>Assisted Walk-In:</strong> Staff-encoded entry for seniors/PWDs or offline applicants.</li>
+          </ol>
+          <p class="muted" data-i18n="qrFairness">Fairness rule: Queue priority is determined by readiness, service counter, and legal priority lane (Senior/PWD) — never by access channel.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="container" style="text-align:center;padding-top:0;">
+    <p class="muted"><span data-i18n="footerStaffQ">Barangay Staff?</span> <a href="admin.html" data-i18n="footerStaffLink">Officer Sign-In →</a></p>
+  </footer>
+
+  <!-- Welcome / Storytelling Onboarding Splash Screen -->
+  <div id="splashOverlay" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="splashTitle">
+    <div class="modal-card splash-card">
+      <div class="splash-top">
+        <span class="pill pill-info" data-i18n="splashBadge">🏛️ Guided Citizen Onboarding (Prototype)</span>
+        <div class="lang-switch" role="group" aria-label="Splash Language">
+          <button type="button" class="lang-opt active" data-lang="taglish">🇵🇭 Taglish</button>
+          <button type="button" class="lang-opt" data-lang="en">🌐 English</button>
+        </div>
+      </div>
+
+      <h2 id="splashTitle" style="margin:10px 0 4px;" data-i18n="splashTitle">Welcome! Let's get your barangay document ready in 3 easy steps.</h2>
+      <p class="muted" style="margin:0 0 12px;" data-i18n="splashSub">Instead of waiting in long lines only to find out a document is missing, our AI Concierge pre-screens your details first before a barangay officer verifies and issues your clearance.</p>
+
+      <div class="story-steps">
+        <div class="story-step"><strong>1. Pre-Screen</strong><span data-i18n="story1">Answer quick details &amp; check your ID</span></div>
+        <div class="story-step"><strong>2. Smart Queue</strong><span data-i18n="story2">Get a live queue ticket (any channel)</span></div>
+        <div class="story-step"><strong>3. Officer Verify</strong><span data-i18n="story3">Human verification &amp; clearance release</span></div>
+      </div>
+
+      <div class="splash-section">
+        <strong data-i18n="splashAgeQ">Step 1: Are you 18 years old or above?</strong>
+        <div class="row-2" style="margin-top:8px;">
+          <button type="button" class="choice-card active" data-age="adult" id="ageAdultBtn">
+            <span data-i18n="ageYes">✓ Yes, I am 18 or older</span>
+            <small data-i18n="ageYesSub">Standard self-application</small>
+          </button>
+          <button type="button" class="choice-card" data-age="minor" id="ageMinorBtn">
+            <span data-i18n="ageNo">Under 18 years old</span>
+            <small data-i18n="ageNoSub">Requires parent/guardian assistance</small>
+          </button>
+        </div>
+        <div id="minorNotice" class="minor-notice hidden" data-i18n="minorNoticeText">
+          ℹ️ Under Mock Brgy. Rule § 1.3, applicants under 18 require a parent or legal guardian during final officer verification. We'll automatically flag your application for guardian-assisted review.
+        </div>
+      </div>
+
+      <div class="splash-section">
+        <strong data-i18n="splashSvcQ">Step 2: Which document or service are you availing?</strong>
+        <div class="row-3" style="margin-top:8px;">
+          <button type="button" class="choice-card active" data-service="Barangay Clearance">
+            <span>📄 Barangay Clearance</span>
+            <small data-i18n="svc1Sub">Employment (Local/OFW), IDs, banks · Counter 1</small>
+          </button>
+          <button type="button" class="choice-card" data-service="Business Clearance">
+            <span>🏪 Business Clearance</span>
+            <small data-i18n="svc2Sub">Sari-sari store, local business permits · Counter 2</small>
+          </button>
+          <button type="button" class="choice-card" data-service="Certificate of Residency">
+            <span>🏠 Certificate of Residency</span>
+            <small data-i18n="svc3Sub">Proof of address, school/aid requirements · Counter 3</small>
+          </button>
+        </div>
+      </div>
+
+      <div class="actions-row" style="justify-content:flex-end;margin-top:16px;">
+        <button id="splashContinueBtn" class="btn-primary" type="button" data-i18n="splashContinue">Continue to Application Form →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Review & Confirm Application Modal -->
+  <div id="confirmModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+    <div class="modal-card">
+      <div class="card-header">
+        <h2 id="confirmModalTitle" data-i18n="confirmTitle">Review &amp; Confirm Your Application</h2>
+        <button id="confirmCloseBtn" class="btn-secondary btn-sm" type="button" aria-label="Close">✕</button>
+      </div>
+      <p class="muted" data-i18n="confirmSubtitle">Please double-check your details for any typos before submitting to the queue.</p>
+      <div id="confirmSummary" class="confirm-summary"></div>
+      <div class="actions-row" style="justify-content:flex-end;margin-top:14px;">
+        <button id="confirmEditBtn" class="btn-secondary" type="button" data-i18n="confirmEdit">← Go Back &amp; Edit</button>
+        <button id="confirmSubmitBtn" class="btn-primary" type="button" data-i18n="confirmSubmit">✓ Confirm &amp; Submit</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="queue-store.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

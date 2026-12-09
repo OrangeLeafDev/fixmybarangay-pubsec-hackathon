@@ -1,0 +1,383 @@
+const ADMIN_PIN = "1234";
+const SESSION_KEY = "fixmybarangay_admin_unlocked";
+const LANG_KEY = "fixmybarangay_lang";
+
+let currentLang = localStorage.getItem(LANG_KEY) || "taglish";
+let selectedTicketId = null;
+
+const I18N_ADMIN = {
+  taglish: {
+    protoBannerAdmin: "⚠️ PROTOTYPE · MOCK DATA",
+    linkCitizen: "← Citizen Portal",
+    btnResetDemo: "↺ I-reset",
+    btnLock: "I-lock",
+    adminTitle: "Fix My Barangay — Staff & Officer Portal",
+    adminSubtitle: "Centralized Smart Queue, Assisted Walk-In at Human-in-the-Loop Verification",
+    gateTitle: "Barangay Officer Sign-In (Prototype)",
+    gateDesc: "I-enter ang demo Officer PIN (1234) para ma-access ang centralized queue at ma-approve ang draft clearances.",
+    gatePinLbl: "Officer PIN",
+    gateErr: "Maling PIN (demo PIN: 1234)",
+    gateBtn: "Buksan ang Staff Dashboard",
+    staffQueueTitle: "Centralized Smart Queue",
+    staffSyncPill: "Live Sync (Lahat ng 4 Channels)",
+    thTicket: "Ticket",
+    thApplicant: "Aplikante (Mock)",
+    thChannel: "Channel",
+    thStage: "Status",
+    thAction: "Aksyon",
+    walkinTitle: "Assisted Walk-In Entry (Staff Mode)",
+    privacyTitle: "Data Privacy Act Consent (RA 10173)",
+    privacyNoticeStaff: "Nakuha ang Data Privacy Act (RA 10173) consent ng aplikante.",
+    walkinCompleteLbl: "Kumpleto ang Requirements (Service Queue)",
+    walkinBtn: "+ Idagdag sa Assisted Walk-In",
+    officerTitle: "Officer Verification & Draft Clearance",
+    officerBadge: "Human-in-the-Loop",
+    officerHint: "Pumili ng aplikante sa pila para i-check ang mock ID, i-verify ang residency, at i-approve o ibalik ang draft clearance.",
+    statWaiting: "Naghihintay",
+    statServing: "Sineserbisyuhan",
+    statCompleted: "Tapos na",
+    statReturned: "Ibinalik (Kulang)",
+    btnInspect: "Suriin",
+    historyTitle: "Application History (Mga Nakaraang Aplikante)",
+    btnExportCsv: "⬇ I-export ang CSV",
+    thService: "Serbisyo",
+    thProcessed: "Petsa",
+    lockedPill: "🔒 Naka-lock",
+    unlockedPill: "🔓 Na-verify ang Officer"
+  },
+  en: {
+    protoBannerAdmin: "⚠️ PROTOTYPE · MOCK DATA",
+    linkCitizen: "← Citizen Portal",
+    btnResetDemo: "↺ Reset",
+    btnLock: "Lock",
+    adminTitle: "Fix My Barangay — Staff & Officer Portal",
+    adminSubtitle: "Centralized Smart Queue, Assisted Walk-In & Human-in-the-Loop Verification",
+    gateTitle: "Barangay Officer Sign-In (Prototype)",
+    gateDesc: "Enter the demo Officer PIN (1234) to access the centralized queue and approve draft clearances.",
+    gatePinLbl: "Officer PIN",
+    gateErr: "Invalid PIN (demo PIN: 1234)",
+    gateBtn: "Unlock Staff Dashboard",
+    staffQueueTitle: "Centralized Smart Queue",
+    staffSyncPill: "Live Sync (All 4 Channels)",
+    thTicket: "Ticket",
+    thApplicant: "Applicant (Mock)",
+    thChannel: "Channel",
+    thStage: "Stage",
+    thAction: "Action",
+    walkinTitle: "Assisted Walk-In Entry (Staff Mode)",
+    privacyTitle: "Data Privacy Act Consent (RA 10173)",
+    privacyNoticeStaff: "Applicant Data Privacy Act (RA 10173) consent obtained.",
+    walkinCompleteLbl: "Requirements Complete (Service Queue)",
+    walkinBtn: "+ Add Assisted Walk-In",
+    officerTitle: "Officer Verification & Draft Clearance",
+    officerBadge: "Human-in-the-Loop",
+    officerHint: "Select an applicant from the queue to inspect extracted mock ID fields, verify residency, and approve/return the draft clearance.",
+    statWaiting: "Waiting",
+    statServing: "Serving",
+    statCompleted: "Completed",
+    statReturned: "Returned (Incomplete)",
+    btnInspect: "Inspect",
+    historyTitle: "Application History (Past Applicants)",
+    btnExportCsv: "⬇ Export CSV",
+    thService: "Service",
+    thProcessed: "Processed",
+    lockedPill: "🔒 Locked",
+    unlockedPill: "🔓 Officer Verified"
+  }
+};
+
+function applyI18n() {
+  const dict = I18N_ADMIN[currentLang];
+  document.querySelectorAll("[data-i18n]").forEach(el => {
+    const key = el.getAttribute("data-i18n");
+    if (dict[key]) el.textContent = dict[key];
+  });
+  document.querySelectorAll(".lang-opt").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.lang === currentLang);
+  });
+  const unlocked = sessionStorage.getItem(SESSION_KEY) === "1";
+  const pill = document.getElementById("adminStatusPill");
+  if (pill) pill.textContent = unlocked ? dict.unlockedPill : dict.lockedPill;
+}
+
+function setUnlocked(unlocked) {
+  document.getElementById("pinGate").classList.toggle("hidden", unlocked);
+  document.getElementById("adminDashboard").classList.toggle("hidden", !unlocked);
+  document.getElementById("lockAdminBtn").classList.toggle("hidden", !unlocked);
+  const pill = document.getElementById("adminStatusPill");
+  pill.className = unlocked ? "pill pill-ok" : "pill pill-warn";
+  pill.textContent = unlocked ? "🔓 Officer Verified" : "🔒 Locked";
+  if (unlocked) renderStaffQueue();
+}
+
+function renderStaffQueue() {
+  const q = BarangayStore.loadQueue();
+  const waiting = q.filter(i => i.stage === "Waiting").length;
+  const serving = q.filter(i => i.stage === "Serving").length;
+  const completed = q.filter(i => i.stage === "Completed").length;
+  const returned = q.filter(i => i.stage === "Returned").length;
+
+  const dict = I18N_ADMIN[currentLang];
+  document.getElementById("queueStats").innerHTML = `
+    <div class="stat-card"><div class="stat-val">${waiting}</div><div class="stat-lbl">${dict.statWaiting}</div></div>
+    <div class="stat-card"><div class="stat-val">${serving}</div><div class="stat-lbl">${dict.statServing}</div></div>
+    <div class="stat-card"><div class="stat-val">${completed}</div><div class="stat-lbl">${dict.statCompleted}</div></div>
+    <div class="stat-card"><div class="stat-val">${returned}</div><div class="stat-lbl">${dict.statReturned}</div></div>
+  `;
+
+  const tbody = document.getElementById("queueTableBody");
+  tbody.innerHTML = q.map(item => {
+    const pillCls = item.stage === "Completed" ? "pill-ok"
+      : item.stage === "Serving" ? "pill-info"
+      : item.stage === "Returned" ? "pill-danger"
+      : "pill-warn";
+    return `
+      <tr>
+        <td><strong>${item.id}</strong>${item.priority ? " ⭐" : ""}</td>
+        <td>${item.name}<br><small class="muted">${item.counter}</small></td>
+        <td>${item.channel}</td>
+        <td><span class="pill ${pillCls}">${item.stage}</span></td>
+        <td><button class="btn-secondary btn-sm review-btn" data-id="${item.id}" type="button">${dict.btnInspect}</button></td>
+      </tr>
+    `;
+  }).join("");
+
+  tbody.querySelectorAll(".review-btn").forEach(btn => {
+    btn.addEventListener("click", () => renderOfficerReview(btn.dataset.id));
+  });
+
+  if (selectedTicketId) renderOfficerReview(selectedTicketId);
+  renderArchiveTable();
+}
+
+function renderArchiveTable() {
+  const tbody = document.getElementById("archiveTableBody");
+  if (!tbody) return;
+  const dict = I18N_ADMIN[currentLang];
+  const search = (document.getElementById("archiveSearch")?.value || "").trim().toLowerCase();
+  const svc = document.getElementById("archiveServiceFilter")?.value || "";
+  const list = BarangayStore.loadArchive().filter(item => {
+    const matchSvc = !svc || item.service === svc;
+    const hay = `${item.id} ${item.name} ${item.address || ""} ${item.purpose || ""}`.toLowerCase();
+    return matchSvc && (!search || hay.includes(search));
+  });
+
+  if (list.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="5" class="muted" style="text-align:center;">No matching past applications.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = list.map(item => `
+    <tr>
+      <td><strong>${item.id}</strong></td>
+      <td>${item.name}<br><small class="muted">${item.address || ""}</small></td>
+      <td>${item.service}<br><small class="muted">${item.purpose || ""}</small></td>
+      <td><small class="muted">${item.processedAt || "—"}</small></td>
+      <td><button class="btn-secondary btn-sm arch-inspect-btn" data-id="${item.id}" type="button">${dict.btnInspect}</button></td>
+    </tr>
+  `).join("");
+
+  tbody.querySelectorAll(".arch-inspect-btn").forEach(btn => {
+    btn.addEventListener("click", () => renderOfficerReview(btn.dataset.id, true));
+  });
+}
+
+function exportArchiveCsv() {
+  const list = BarangayStore.loadArchive();
+  const headers = ["Ticket", "Name", "Barangay", "Address", "BirthDate", "Sex", "CivilStatus", "Religion", "Service", "Purpose", "Channel", "PrivacyConsent", "ProcessedAt"];
+  const rows = list.map(i => [
+    i.id, i.name, i.barangay, i.address || "", i.birthDate || "", i.sex || "", i.civilStatus || "",
+    i.religion || "", i.service, i.purpose || "", i.channel, i.privacyConsent || "RA 10173", i.processedAt || ""
+  ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(","));
+  const csv = [headers.join(","), ...rows].join("\n");
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "application_history_synthetic.csv";
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function renderOfficerReview(ticketId, fromArchive = false) {
+  selectedTicketId = ticketId;
+  const q = BarangayStore.loadQueue();
+  const arch = BarangayStore.loadArchive();
+  const item = (fromArchive ? arch.find(i => i.id === ticketId) : q.find(i => i.id === ticketId)) || arch.find(i => i.id === ticketId);
+  const box = document.getElementById("officerReviewBox");
+  if (!item) return;
+
+  const previewIdUrl = item.idDataUrl || BarangayStore.makeSampleIdDataUrl(item.name, "2028-05-12");
+
+  box.innerHTML = `
+    <div>
+      <p><strong>${item.id}</strong> — ${item.name} (${item.channel})</p>
+      <p class="muted">Service: ${item.service} (${item.counter}) · Purpose: ${item.purpose}</p>
+      <p class="muted">Address: ${item.address || "N/A"} · Birth Date: ${item.birthDate || "N/A"}</p>
+      <p class="muted">Sex: ${item.sex || "N/A"} · Civil Status: ${item.civilStatus || "N/A"} · Religion: ${item.religion || "N/A"}</p>
+      <p class="muted">ID Check: <strong>${item.idStatus}</strong></p>
+      <p class="muted">Privacy Consent: <strong>✓ ${item.privacyConsent || "RA 10173 (Recorded)"}</strong></p>
+      <p class="muted">Applicant Note: "${item.notes || "None"}"</p>
+      <div class="id-inspect-box">
+        <strong>Uploaded / Scanned Mock ID (${item.idFileName || "Sample_Mock_ID.png"}):</strong>
+        ${item.idFileName && item.idFileName.toLowerCase().endsWith(".pdf") && !item.idDataUrl
+          ? `<p class="muted">📄 PDF uploaded: ${item.idFileName} (mock preview)</p>`
+          : `<a href="${previewIdUrl}" target="_blank" rel="noopener" title="Open full size"><img class="id-preview" src="${previewIdUrl}" alt="Uploaded Mock ID" /></a>`
+        }
+      </div>
+      ${item.signatureDataUrl ? `<p class="muted">Applicant Signature:<img class="sig-preview" src="${item.signatureDataUrl}" alt="Applicant signature" /></p>` : ""}
+    </div>
+    <label class="checkbox-inline" style="margin:8px 0;">
+      <input id="offIdConfirmed" type="checkbox" ${item.officerApproved ? "checked" : ""} />
+      <span>I visually inspected the ID and confirm it matches the applicant</span>
+    </label>
+    <div id="offConfirmErr" class="form-error hidden"></div>
+    <div class="actions-row" style="margin:10px 0;">
+      <button id="offServeBtn" class="btn-secondary btn-sm" type="button">Call to Counter</button>
+      <button id="offApproveBtn" class="btn-primary btn-sm" type="button">✓ Human Verify &amp; Issue Draft</button>
+      <button id="offReturnBtn" class="btn-danger btn-sm" type="button">↩ Return (Incomplete)</button>
+    </div>
+    <div id="clearancePreview"></div>
+  `;
+
+  document.getElementById("offServeBtn").onclick = () => updateStage(ticketId, "Serving", item.officerApproved);
+  document.getElementById("offApproveBtn").onclick = () => {
+    const err = document.getElementById("offConfirmErr");
+    if (!document.getElementById("offIdConfirmed").checked) {
+      err.textContent = "Please confirm you visually inspected the ID before approving.";
+      err.classList.remove("hidden");
+      return;
+    }
+    err.classList.add("hidden");
+    updateStage(ticketId, "Completed", true);
+  };
+  document.getElementById("offReturnBtn").onclick = () => updateStage(ticketId, "Returned", false);
+
+  if (item.officerApproved) {
+    document.getElementById("clearancePreview").innerHTML = `
+      <div class="clearance-doc">
+        <h4>Republic of the Philippines · ${item.barangay}</h4>
+        <p style="text-align:center;"><strong>BARANGAY CLEARANCE (DRAFT)</strong></p>
+        <p>TO WHOM IT MAY CONCERN:</p>
+        <p>This is to certify that <strong>${item.name}</strong>, born <strong>${item.birthDate || "N/A"}</strong> (${item.sex || "N/A"}, ${item.civilStatus || "N/A"}, ${item.religion || "N/A"}), is a bona fide resident of <strong>${item.address || item.barangay}</strong>, ${item.barangay}, per synthetic record check (${item.idStatus}).</p>
+        <p>Issued upon request for <strong>${item.purpose}</strong> purposes. (Grounded in Mock Brgy. Rules § 1.1–2.1)</p>
+        ${item.signatureDataUrl ? `<img class="clearance-sig" src="${item.signatureDataUrl}" alt="Applicant signature" /><div class="muted">Applicant Signature</div>` : ""}
+        <p class="muted" style="margin-top:14px;">Verified by: Officer (Human-in-the-Loop) · Ticket ${item.id}</p>
+      </div>
+      <div class="actions-row" style="margin-top:10px;">
+        <button class="btn-secondary btn-sm" type="button" onclick="window.print()">🖨️ Print / Save Draft PDF</button>
+      </div>
+    `;
+  }
+}
+
+function updateStage(ticketId, stage, approved) {
+  const q = BarangayStore.loadQueue();
+  const idx = q.findIndex(i => i.id === ticketId);
+  if (idx === -1) return;
+  q[idx].stage = stage;
+  q[idx].officerApproved = approved;
+  BarangayStore.saveQueue(q);
+  if (stage === "Completed" && approved) {
+    BarangayStore.upsertArchive({ ...q[idx], processedAt: new Date().toLocaleString() });
+  }
+  renderStaffQueue();
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  applyI18n();
+  setUnlocked(sessionStorage.getItem(SESSION_KEY) === "1");
+
+  document.getElementById("pinForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const val = document.getElementById("pinInput").value.trim();
+    if (val === ADMIN_PIN) {
+      sessionStorage.setItem(SESSION_KEY, "1");
+      document.getElementById("pinError").classList.add("hidden");
+      setUnlocked(true);
+    } else {
+      document.getElementById("pinError").classList.remove("hidden");
+    }
+  });
+
+  document.getElementById("lockAdminBtn").addEventListener("click", () => {
+    sessionStorage.removeItem(SESSION_KEY);
+    setUnlocked(false);
+  });
+
+  document.querySelectorAll(".lang-opt").forEach(btn => {
+    btn.addEventListener("click", () => {
+      currentLang = btn.dataset.lang;
+      localStorage.setItem(LANG_KEY, currentLang);
+      applyI18n();
+      if (sessionStorage.getItem(SESSION_KEY) === "1") renderStaffQueue();
+    });
+  });
+
+  document.getElementById("resetDemoBtn").addEventListener("click", () => {
+    BarangayStore.resetQueue();
+    renderStaffQueue();
+  });
+
+  document.getElementById("archiveSearch")?.addEventListener("input", renderArchiveTable);
+  document.getElementById("archiveServiceFilter")?.addEventListener("change", renderArchiveTable);
+  document.getElementById("exportArchiveBtn")?.addEventListener("click", exportArchiveCsv);
+
+  document.getElementById("walkinForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const errEl = document.getElementById("walkinFormError");
+    errEl.textContent = "";
+    errEl.classList.add("hidden");
+
+    const name = document.getElementById("walkinName").value.trim();
+    const address = document.getElementById("walkinAddress").value.trim();
+    const birthDate = document.getElementById("walkinBirthDate").value;
+    const religion = document.getElementById("walkinReligion").value.trim();
+
+    if (!name || !address || !birthDate || !religion || !document.getElementById("walkinPrivacyConsent").checked) {
+      errEl.textContent = currentLang === "taglish"
+        ? "Pakikumpleto po lahat ng fields at RA 10173 consent bago i-add."
+        : "Please complete all fields and RA 10173 consent before adding.";
+      errEl.classList.remove("hidden");
+      return;
+    }
+
+    const q = BarangayStore.loadQueue();
+    const service = document.getElementById("walkinService").value;
+    const complete = document.getElementById("walkinComplete").checked;
+    const item = {
+      id: BarangayStore.nextTicketId(q),
+      name,
+      barangay: "Barangay Central (Sample)",
+      address,
+      birthDate,
+      sex: document.getElementById("walkinSex").value,
+      civilStatus: document.getElementById("walkinCivilStatus").value,
+      religion,
+      service,
+      counter: BarangayStore.counterFor(service),
+      purpose: "Walk-in Request",
+      channel: "Assisted Walk-in",
+      stage: complete ? "Waiting" : "Returned",
+      idStatus: complete ? "Staff-assisted mock ID check" : "Incomplete docs",
+      privacyConsent: `RA 10173 (${new Date().toLocaleTimeString()})`,
+      signatureDataUrl: "",
+      officerApproved: false,
+      notes: "Encoded by Barangay Staff",
+      priority: true
+    };
+    q.push(item);
+    BarangayStore.saveQueue(q);
+    document.getElementById("walkinName").value = "";
+    document.getElementById("walkinAddress").value = "";
+    document.getElementById("walkinPrivacyConsent").checked = false;
+    errEl.classList.add("hidden");
+    renderStaffQueue();
+  });
+
+  BarangayStore.onQueueSync(() => {
+    if (sessionStorage.getItem(SESSION_KEY) === "1") {
+      renderStaffQueue();
+    }
+  });
+});
