@@ -33,18 +33,6 @@ body {
   box-shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
 }
 
-.proto-banner {
-  background: linear-gradient(90deg, #0f172a, #1e293b);
-  color: #fde68a;
-  padding: 7px 24px;
-  font-size: 0.8rem;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-}
-
 .banner-controls { display: flex; gap: 8px; align-items: center; }
 .btn-chip {
   background: #1e293b;

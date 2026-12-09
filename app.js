@@ -274,13 +274,14 @@ function switchMode(mode) {
 }
 
 function renderTicket(item) {
+  const esc = BarangayStore.escapeHtml;
   const body = document.getElementById("ticketBody");
   body.className = "ticket-display";
   body.innerHTML = `
     <div class="muted">YOUR QUEUE NUMBER</div>
-    <div class="ticket-num">${item.id}</div>
-    <div><strong>${item.counter} — ${item.service}</strong></div>
-    <div class="muted">Status: <strong>${item.stage}</strong> · Est. wait: ~6 mins (simulated)</div>
+    <div class="ticket-num">${esc(item.id)}</div>
+    <div><strong>${esc(item.counter)} — ${esc(item.service)}</strong></div>
+    <div class="muted">Status: <strong>${esc(item.stage)}</strong> · Est. wait: ~6 mins (simulated)</div>
     <p class="muted" style="margin-top:8px;">All information and queue estimates are simulated. Pending barangay officer verification on the Staff portal.</p>
   `;
 }
@@ -367,20 +368,21 @@ function showFormError(elId, msg) {
 }
 
 function openConfirmModal(item, onConfirm) {
+  const esc = BarangayStore.escapeHtml;
   pendingSubmission = { item, onConfirm };
   const sum = document.getElementById("confirmSummary");
   sum.innerHTML = `
-    <div class="confirm-row"><span>Barangay</span><span>${item.barangay}</span></div>
-    <div class="confirm-row"><span>Service</span><span>${item.service} (${item.counter})</span></div>
-    <div class="confirm-row"><span>Purpose</span><span>${item.purpose}</span></div>
-    <div class="confirm-row"><span>Name</span><span>${item.name}</span></div>
-    <div class="confirm-row"><span>Address</span><span>${item.address}</span></div>
-    <div class="confirm-row"><span>Birth Date</span><span>${item.birthDate}</span></div>
-    <div class="confirm-row"><span>Sex / Civil Status</span><span>${item.sex} · ${item.civilStatus}</span></div>
-    <div class="confirm-row"><span>Religion</span><span>${item.religion}</span></div>
-    <div class="confirm-row"><span>Mock ID</span><span>${item.idStatus}</span></div>
-    <div class="confirm-row"><span>Privacy Consent</span><span>✓ ${item.privacyConsent}</span></div>
-    ${item.signatureDataUrl ? `<div><span class="muted">Signature:</span><img class="sig-preview" src="${item.signatureDataUrl}" alt="Signature" /></div>` : ""}
+    <div class="confirm-row"><span>Barangay</span><span>${esc(item.barangay)}</span></div>
+    <div class="confirm-row"><span>Service</span><span>${esc(item.service)} (${esc(item.counter)})</span></div>
+    <div class="confirm-row"><span>Purpose</span><span>${esc(item.purpose)}</span></div>
+    <div class="confirm-row"><span>Name</span><span>${esc(item.name)}</span></div>
+    <div class="confirm-row"><span>Address</span><span>${esc(item.address)}</span></div>
+    <div class="confirm-row"><span>Birth Date</span><span>${esc(item.birthDate)}</span></div>
+    <div class="confirm-row"><span>Sex / Civil Status</span><span>${esc(item.sex)} · ${esc(item.civilStatus)}</span></div>
+    <div class="confirm-row"><span>Religion</span><span>${esc(item.religion)}</span></div>
+    <div class="confirm-row"><span>Mock ID</span><span>${esc(item.idStatus)}</span></div>
+    <div class="confirm-row"><span>Privacy Consent</span><span>✓ ${esc(item.privacyConsent)}</span></div>
+    ${item.signatureDataUrl ? `<div><span class="muted">Signature:</span><img class="sig-preview" src="${esc(item.signatureDataUrl)}" alt="Signature" /></div>` : ""}
   `;
   document.getElementById("confirmModal").classList.remove("hidden");
 }
@@ -675,14 +677,25 @@ document.addEventListener("DOMContentLoaded", () => {
     if (file.type.startsWith("image/")) {
       const reader = new FileReader();
       reader.onload = () => {
-        mockIdData = {
-          file: file.name,
-          status: "Readable · Mock OCR check passed",
-          dataUrl: reader.result
+        const img = new Image();
+        img.onload = () => {
+          const maxW = 640;
+          const scale = img.width > maxW ? maxW / img.width : 1;
+          const c = document.createElement("canvas");
+          c.width = Math.round(img.width * scale);
+          c.height = Math.round(img.height * scale);
+          c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+          const compactUrl = c.toDataURL("image/jpeg", 0.78);
+          mockIdData = {
+            file: file.name,
+            status: "Readable · Mock OCR check passed",
+            dataUrl: compactUrl
+          };
+          const res = document.getElementById("idCheckResult");
+          res.textContent = `✓ ${file.name} — ${mockIdData.status}`;
+          res.classList.remove("hidden");
         };
-        const res = document.getElementById("idCheckResult");
-        res.textContent = `✓ ${file.name} — ${mockIdData.status}`;
-        res.classList.remove("hidden");
+        img.src = reader.result;
       };
       reader.readAsDataURL(file);
     } else {

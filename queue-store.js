@@ -144,8 +144,21 @@
     return [...SEED_QUEUE];
   }
 
+  function escapeHtml(val) {
+    return String(val ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
   function saveQueue(q) {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(q));
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(q));
+    } catch (err) {
+      console.warn("Queue storage limit reached:", err);
+    }
     if (channelSync) channelSync.postMessage({ type: "queue_updated" });
   }
 
@@ -247,6 +260,7 @@
     nextTicketId,
     counterFor,
     onQueueSync,
-    makeSampleIdDataUrl
+    makeSampleIdDataUrl,
+    escapeHtml
   };
 })(window);

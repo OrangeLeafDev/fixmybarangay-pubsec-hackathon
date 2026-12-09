@@ -125,6 +125,7 @@ function renderStaffQueue() {
     <div class="stat-card"><div class="stat-val">${returned}</div><div class="stat-lbl">${dict.statReturned}</div></div>
   `;
 
+  const esc = BarangayStore.escapeHtml;
   const tbody = document.getElementById("queueTableBody");
   tbody.innerHTML = q.map(item => {
     const pillCls = item.stage === "Completed" ? "pill-ok"
@@ -133,11 +134,11 @@ function renderStaffQueue() {
       : "pill-warn";
     return `
       <tr>
-        <td><strong>${item.id}</strong>${item.priority ? " ⭐" : ""}</td>
-        <td>${item.name}<br><small class="muted">${item.counter}</small></td>
-        <td>${item.channel}</td>
-        <td><span class="pill ${pillCls}">${item.stage}</span></td>
-        <td><button class="btn-secondary btn-sm review-btn" data-id="${item.id}" type="button">${dict.btnInspect}</button></td>
+        <td><strong>${esc(item.id)}</strong>${item.priority ? " ⭐" : ""}</td>
+        <td>${esc(item.name)}<br><small class="muted">${esc(item.counter)}</small></td>
+        <td>${esc(item.channel)}</td>
+        <td><span class="pill ${pillCls}">${esc(item.stage)}</span></td>
+        <td><button class="btn-secondary btn-sm review-btn" data-id="${esc(item.id)}" type="button">${esc(dict.btnInspect)}</button></td>
       </tr>
     `;
   }).join("");
@@ -167,13 +168,14 @@ function renderArchiveTable() {
     return;
   }
 
+  const esc = BarangayStore.escapeHtml;
   tbody.innerHTML = list.map(item => `
     <tr>
-      <td><strong>${item.id}</strong></td>
-      <td>${item.name}<br><small class="muted">${item.address || ""}</small></td>
-      <td>${item.service}<br><small class="muted">${item.purpose || ""}</small></td>
-      <td><small class="muted">${item.processedAt || "—"}</small></td>
-      <td><button class="btn-secondary btn-sm arch-inspect-btn" data-id="${item.id}" type="button">${dict.btnInspect}</button></td>
+      <td><strong>${esc(item.id)}</strong></td>
+      <td>${esc(item.name)}<br><small class="muted">${esc(item.address || "")}</small></td>
+      <td>${esc(item.service)}<br><small class="muted">${esc(item.purpose || "")}</small></td>
+      <td><small class="muted">${esc(item.processedAt || "—")}</small></td>
+      <td><button class="btn-secondary btn-sm arch-inspect-btn" data-id="${esc(item.id)}" type="button">${esc(dict.btnInspect)}</button></td>
     </tr>
   `).join("");
 
@@ -207,25 +209,26 @@ function renderOfficerReview(ticketId, fromArchive = false) {
   const box = document.getElementById("officerReviewBox");
   if (!item) return;
 
+  const esc = BarangayStore.escapeHtml;
   const previewIdUrl = item.idDataUrl || BarangayStore.makeSampleIdDataUrl(item.name, "2028-05-12");
 
   box.innerHTML = `
     <div>
-      <p><strong>${item.id}</strong> — ${item.name} (${item.channel})</p>
-      <p class="muted">Service: ${item.service} (${item.counter}) · Purpose: ${item.purpose}</p>
-      <p class="muted">Address: ${item.address || "N/A"} · Birth Date: ${item.birthDate || "N/A"}</p>
-      <p class="muted">Sex: ${item.sex || "N/A"} · Civil Status: ${item.civilStatus || "N/A"} · Religion: ${item.religion || "N/A"}</p>
-      <p class="muted">ID Check: <strong>${item.idStatus}</strong></p>
-      <p class="muted">Privacy Consent: <strong>✓ ${item.privacyConsent || "RA 10173 (Recorded)"}</strong></p>
-      <p class="muted">Applicant Note: "${item.notes || "None"}"</p>
+      <p><strong>${esc(item.id)}</strong> — ${esc(item.name)} (${esc(item.channel)})</p>
+      <p class="muted">Service: ${esc(item.service)} (${esc(item.counter)}) · Purpose: ${esc(item.purpose)}</p>
+      <p class="muted">Address: ${esc(item.address || "N/A")} · Birth Date: ${esc(item.birthDate || "N/A")}</p>
+      <p class="muted">Sex: ${esc(item.sex || "N/A")} · Civil Status: ${esc(item.civilStatus || "N/A")} · Religion: ${esc(item.religion || "N/A")}</p>
+      <p class="muted">ID Check: <strong>${esc(item.idStatus)}</strong></p>
+      <p class="muted">Privacy Consent: <strong>✓ ${esc(item.privacyConsent || "RA 10173 (Recorded)")}</strong></p>
+      <p class="muted">Applicant Note: "${esc(item.notes || "None")}"</p>
       <div class="id-inspect-box">
-        <strong>Uploaded / Scanned Mock ID (${item.idFileName || "Sample_Mock_ID.png"}):</strong>
+        <strong>Uploaded / Scanned Mock ID (${esc(item.idFileName || "Sample_Mock_ID.png")}):</strong>
         ${item.idFileName && item.idFileName.toLowerCase().endsWith(".pdf") && !item.idDataUrl
-          ? `<p class="muted">📄 PDF uploaded: ${item.idFileName} (mock preview)</p>`
-          : `<a href="${previewIdUrl}" target="_blank" rel="noopener" title="Open full size"><img class="id-preview" src="${previewIdUrl}" alt="Uploaded Mock ID" /></a>`
+          ? `<p class="muted">📄 PDF uploaded: ${esc(item.idFileName)} (mock preview)</p>`
+          : `<a href="${esc(previewIdUrl)}" target="_blank" rel="noopener" title="Open full size"><img class="id-preview" src="${esc(previewIdUrl)}" alt="Uploaded Mock ID" /></a>`
         }
       </div>
-      ${item.signatureDataUrl ? `<p class="muted">Applicant Signature:<img class="sig-preview" src="${item.signatureDataUrl}" alt="Applicant signature" /></p>` : ""}
+      ${item.signatureDataUrl ? `<p class="muted">Applicant Signature:<img class="sig-preview" src="${esc(item.signatureDataUrl)}" alt="Applicant signature" /></p>` : ""}
     </div>
     <label class="checkbox-inline" style="margin:8px 0;">
       <input id="offIdConfirmed" type="checkbox" ${item.officerApproved ? "checked" : ""} />
@@ -256,13 +259,13 @@ function renderOfficerReview(ticketId, fromArchive = false) {
   if (item.officerApproved) {
     document.getElementById("clearancePreview").innerHTML = `
       <div class="clearance-doc">
-        <h4>Republic of the Philippines · ${item.barangay}</h4>
+        <h4>Republic of the Philippines · ${esc(item.barangay)}</h4>
         <p style="text-align:center;"><strong>BARANGAY CLEARANCE (DRAFT)</strong></p>
         <p>TO WHOM IT MAY CONCERN:</p>
-        <p>This is to certify that <strong>${item.name}</strong>, born <strong>${item.birthDate || "N/A"}</strong> (${item.sex || "N/A"}, ${item.civilStatus || "N/A"}, ${item.religion || "N/A"}), is a bona fide resident of <strong>${item.address || item.barangay}</strong>, ${item.barangay}, per synthetic record check (${item.idStatus}).</p>
-        <p>Issued upon request for <strong>${item.purpose}</strong> purposes. (Grounded in Mock Brgy. Rules § 1.1–2.1)</p>
-        ${item.signatureDataUrl ? `<img class="clearance-sig" src="${item.signatureDataUrl}" alt="Applicant signature" /><div class="muted">Applicant Signature</div>` : ""}
-        <p class="muted" style="margin-top:14px;">Verified by: Officer (Human-in-the-Loop) · Ticket ${item.id}</p>
+        <p>This is to certify that <strong>${esc(item.name)}</strong>, born <strong>${esc(item.birthDate || "N/A")}</strong> (${esc(item.sex || "N/A")}, ${esc(item.civilStatus || "N/A")}, ${esc(item.religion || "N/A")}), is a bona fide resident of <strong>${esc(item.address || item.barangay)}</strong>, ${esc(item.barangay)}, per synthetic record check (${esc(item.idStatus)}).</p>
+        <p>Issued upon request for <strong>${esc(item.purpose)}</strong> purposes. (Grounded in Mock Brgy. Rules § 1.1–2.1)</p>
+        ${item.signatureDataUrl ? `<img class="clearance-sig" src="${esc(item.signatureDataUrl)}" alt="Applicant signature" /><div class="muted">Applicant Signature</div>` : ""}
+        <p class="muted" style="margin-top:14px;">Verified by: Officer (Human-in-the-Loop) · Ticket ${esc(item.id)}</p>
       </div>
       <div class="actions-row" style="margin-top:10px;">
         <button class="btn-secondary btn-sm" type="button" onclick="window.print()">🖨️ Print / Save Draft PDF</button>
