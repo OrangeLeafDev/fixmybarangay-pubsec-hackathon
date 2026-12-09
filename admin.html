@@ -77,7 +77,7 @@
             <h3 data-i18n="walkinTitle">Assisted Walk-In Entry (Staff Mode)</h3>
             <form id="walkinForm" class="stack-form">
               <div class="row-2">
-                <input id="walkinName" type="text" placeholder="Applicant Name (Synthetic)" required />
+                <input id="walkinName" type="text" data-i18n-placeholder="phWalkinName" placeholder="Applicant Name (Synthetic)" required />
                 <select id="walkinService">
                   <option value="Barangay Clearance">Barangay Clearance</option>
                   <option value="Business Clearance">Business Clearance</option>
@@ -85,22 +85,22 @@
                 </select>
               </div>
               <div class="row-2">
-                <input id="walkinAddress" type="text" placeholder="Address (e.g. 123 Sample St.)" required />
+                <input id="walkinAddress" type="text" data-i18n-placeholder="phWalkinAddress" placeholder="Address (e.g. 123 Sample St.)" required />
                 <input id="walkinBirthDate" type="date" value="1995-01-15" required />
               </div>
               <div class="row-3">
                 <select id="walkinSex">
-                  <option value="Male">Male</option>
-                  <option value="Female">Female</option>
-                  <option value="Prefer not to say">Prefer not to say</option>
+                  <option value="Male" data-i18n="optMale">Male</option>
+                  <option value="Female" data-i18n="optFemale">Female</option>
+                  <option value="Prefer not to say" data-i18n="optNoSay">Prefer not to say</option>
                 </select>
                 <select id="walkinCivilStatus">
-                  <option value="Single">Single</option>
-                  <option value="Married">Married</option>
-                  <option value="Widowed">Widowed</option>
-                  <option value="Separated">Separated</option>
+                  <option value="Single" data-i18n="optSingle">Single</option>
+                  <option value="Married" data-i18n="optMarried">Married</option>
+                  <option value="Widowed" data-i18n="optWidowed">Widowed</option>
+                  <option value="Separated" data-i18n="optSeparated">Separated</option>
                 </select>
-                <input id="walkinReligion" type="text" placeholder="Religion (e.g. Roman Catholic)" value="Roman Catholic" required />
+                <input id="walkinReligion" type="text" data-i18n-placeholder="phWalkinReligion" placeholder="Religion (e.g. Roman Catholic)" value="Roman Catholic" required />
               </div>
               <div class="privacy-box">
                 <div class="upload-top">
@@ -127,9 +127,9 @@
               <button id="exportArchiveBtn" class="btn-secondary btn-sm" type="button" data-i18n="btnExportCsv">⬇ Export CSV</button>
             </div>
             <div class="row-2" style="margin-bottom:10px;">
-              <input id="archiveSearch" type="text" placeholder="Search name, ticket, or address..." />
+              <input id="archiveSearch" type="text" data-i18n-placeholder="phArchiveSearch" placeholder="Search name, ticket, or address..." />
               <select id="archiveServiceFilter">
-                <option value="">All Services</option>
+                <option value="" data-i18n="optAllServices">All Services</option>
                 <option value="Barangay Clearance">Barangay Clearance</option>
                 <option value="Business Clearance">Business Clearance</option>
                 <option value="Certificate of Residency">Certificate of Residency</option>
@@ -152,13 +152,36 @@
           </div>
         </div>
 
-        <div class="card">
-          <div class="card-header">
-            <h2 data-i18n="officerTitle">Officer Verification &amp; Draft Clearance</h2>
-            <span class="pill pill-warn" data-i18n="officerBadge">Human-in-the-Loop</span>
+        <div class="stack-col">
+          <div class="card">
+            <div class="card-header">
+              <h2 data-i18n="qrAdminTitle">📱 Staff QR Tools (Ticket Scan &amp; Poster)</h2>
+              <span class="pill pill-info" data-i18n="qrAdminPill">Counter Fast-Lookup</span>
+            </div>
+            <form id="qrLookupForm" class="stack-form">
+              <div class="row-2">
+                <input id="qrTicketInput" type="text" data-i18n-placeholder="phQrTicket" placeholder="Scan / enter ticket code (e.g. BC-021)" required />
+                <div class="actions-row">
+                  <button class="btn-primary btn-sm" type="submit" data-i18n="btnQrLookup">📷 Scan / Lookup Ticket</button>
+                  <button id="qrSimLatestBtn" class="btn-secondary btn-sm" type="button" data-i18n="btnQrSimLatest">Simulate Scan (Latest)</button>
+                </div>
+              </div>
+              <div id="qrLookupMsg" class="muted"></div>
+            </form>
+            <div style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--border);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
+              <small class="muted" data-i18n="qrPosterHint">Need a Barangay Hall poster? Share <code>index.html?mode=online&amp;channel=qr</code></small>
+              <a href="index.html?mode=qr" target="_blank" rel="noopener" class="btn-secondary btn-sm" style="text-decoration:none;" data-i18n="btnOpenQrPoster">🖨️ Open Printable QR Poster</a>
+            </div>
           </div>
-          <div id="officerReviewBox">
-            <p class="muted" data-i18n="officerHint">Select an applicant from the queue to inspect extracted mock ID fields, verify residency, and approve/return the draft clearance.</p>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 data-i18n="officerTitle">Officer Verification &amp; Draft Clearance</h2>
+              <span class="pill pill-warn" data-i18n="officerBadge">Human-in-the-Loop</span>
+            </div>
+            <div id="officerReviewBox">
+              <p class="muted" data-i18n="officerHint">Select an applicant from the queue to inspect extracted mock ID fields, verify residency, and approve/return the draft clearance.</p>
+            </div>
           </div>
         </div>
       </div>

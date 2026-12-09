@@ -60,154 +60,198 @@
           </div>
 
           <form id="conciergeForm" class="stack-form">
-            <div class="row-2">
-              <label>
-                <span data-i18n="lblBarangay">Barangay (Mock)</span>
-                <select id="inBarangay" required>
-                  <option value="Barangay Central (Sample)">Barangay Central (Sample)</option>
-                  <option value="Barangay San Isidro (Sample)">Barangay San Isidro (Sample)</option>
-                  <option value="Barangay Mabuhay (Sample)">Barangay Mabuhay (Sample)</option>
-                </select>
-              </label>
-              <label>
-                <span data-i18n="lblService">Requested Service</span>
-                <select id="inService" required>
-                  <option value="Barangay Clearance">Barangay Clearance (Counter 1)</option>
-                  <option value="Business Clearance">Business Clearance (Counter 2)</option>
-                  <option value="Certificate of Residency">Certificate of Residency (Counter 3)</option>
-                </select>
-              </label>
+            <!-- Step-by-Step Progress Indicator -->
+            <div class="wizard-steps" aria-label="Application steps">
+              <div class="wizard-step active" data-step-ind="1"><span>1</span> <small data-i18n="wizStep1">Purpose</small></div>
+              <div class="wizard-step" data-step-ind="2"><span>2</span> <small data-i18n="wizStep2">Details</small></div>
+              <div class="wizard-step" data-step-ind="3"><span>3</span> <small data-i18n="wizStep3">ID &amp; Sign</small></div>
+              <div class="wizard-step" data-step-ind="4"><span>4</span> <small data-i18n="wizStep4">Consent</small></div>
             </div>
 
-            <div class="row-2">
-              <label>
-                <span data-i18n="lblName">Applicant Name (Synthetic)</span>
-                <input id="inName" type="text" data-i18n-placeholder="phName" placeholder="hal. Juan Dela Cruz (Sample)" required />
-              </label>
-              <label>
-                <span data-i18n="lblPurpose">Purpose</span>
-                <select id="inPurpose" required>
-                  <option value="Employment (Local)">Employment (Local)</option>
-                  <option value="Employment (Abroad / OFW)">Employment (Abroad / OFW)</option>
-                  <option value="Bank / Financial Account">Bank / Financial Account</option>
-                  <option value="Postal / National ID">Postal / National ID</option>
-                  <option value="Small Business Permit">Small Business Permit</option>
-                </select>
-              </label>
-            </div>
+            <!-- STEP 1: Purpose & Service -->
+            <div class="wizard-pane active" data-step="1">
+              <div class="stack-form">
+                <label>
+                  <span data-i18n="lblPurpose">Purpose</span>
+                  <select id="inPurpose" required>
+                    <option value="Employment (Local)" data-i18n="optEmpLocal">Employment (Local)</option>
+                    <option value="Employment (Abroad / OFW)" data-i18n="optEmpAbroad">Employment (Abroad / OFW)</option>
+                    <option value="Bank / Financial Account" data-i18n="optBank">Bank / Financial Account</option>
+                    <option value="Postal / National ID" data-i18n="optId">Postal / National ID</option>
+                    <option value="Small Business Permit" data-i18n="optBiz">Small Business Permit</option>
+                  </select>
+                </label>
 
-            <div class="row-2">
-              <label>
-                <span data-i18n="lblAddress">Address (Synthetic)</span>
-                <input id="inAddress" type="text" data-i18n-placeholder="phAddress" placeholder="hal. 123 Sample St., Purok 2" required />
-              </label>
-              <label>
-                <span data-i18n="lblBirthDate">Birth Date</span>
-                <input id="inBirthDate" type="date" value="1998-05-15" required />
-              </label>
-            </div>
+                <div class="row-2">
+                  <label>
+                    <span data-i18n="lblBarangay">Barangay (Mock)</span>
+                    <select id="inBarangay" required>
+                      <option value="Barangay Central (Sample)">Barangay Central (Sample)</option>
+                      <option value="Barangay San Isidro (Sample)">Barangay San Isidro (Sample)</option>
+                      <option value="Barangay Mabuhay (Sample)">Barangay Mabuhay (Sample)</option>
+                    </select>
+                  </label>
+                  <label>
+                    <span data-i18n="lblService">Requested Service</span>
+                    <select id="inService" required>
+                      <option value="Barangay Clearance">Barangay Clearance (Counter 1)</option>
+                      <option value="Business Clearance">Business Clearance (Counter 2)</option>
+                      <option value="Certificate of Residency">Certificate of Residency (Counter 3)</option>
+                    </select>
+                  </label>
+                </div>
 
-            <div class="row-3">
-              <label>
-                <span data-i18n="lblSex">Sex</span>
-                <select id="inSex" required>
-                  <option value="Male">Male</option>
-                  <option value="Female">Female</option>
-                  <option value="Prefer not to say">Prefer not to say</option>
-                </select>
-              </label>
-              <label>
-                <span data-i18n="lblCivilStatus">Marital / Civil Status</span>
-                <select id="inCivilStatus" required>
-                  <option value="Single">Single</option>
-                  <option value="Married">Married</option>
-                  <option value="Widowed">Widowed</option>
-                  <option value="Separated">Separated</option>
-                </select>
-              </label>
-              <label>
-                <span data-i18n="lblReligion">Religion</span>
-                <input id="inReligion" type="text" list="religionList" placeholder="e.g. Roman Catholic" value="Roman Catholic" required />
-              </label>
-            </div>
-            <datalist id="religionList">
-              <option value="Roman Catholic"></option>
-              <option value="Islam"></option>
-              <option value="Iglesia ni Cristo"></option>
-              <option value="Protestant / Christian"></option>
-              <option value="Prefer not to say"></option>
-            </datalist>
+                <label>
+                  <span data-i18n="lblNotes">Ask Concierge / Residency Note (Taglish or EN)</span>
+                  <textarea id="inNotes" rows="2" data-i18n-placeholder="phNotes" placeholder="hal. Magandang araw po, 2 years na akong nakatira sa Sample St. para sa employment clearance." required></textarea>
+                </label>
 
-            <label>
-              <span data-i18n="lblNotes">Ask Concierge / Residency Note (Taglish or EN)</span>
-              <textarea id="inNotes" rows="2" data-i18n-placeholder="phNotes" placeholder="hal. Magandang araw po, 2 years na akong nakatira sa Sample St. para sa employment clearance." required></textarea>
-            </label>
-
-            <!-- Mock ID Upload / Sample Loader -->
-            <div class="upload-box">
-              <div class="upload-top">
-                <strong data-i18n="lblIdUpload">Mock ID &amp; Proof of Residency Check</strong>
-                <button id="loadSampleIdBtn" class="btn-secondary btn-sm" type="button" data-i18n="btnLoadSample">Load Sample Mock ID</button>
-              </div>
-              <input id="inIdFile" type="file" accept="image/*,.pdf" />
-              <div id="idCheckResult" class="id-result hidden"></div>
-            </div>
-
-            <!-- Adaptive Applicant Signature -->
-            <div class="signature-box">
-              <div class="upload-top">
-                <strong data-i18n="lblSignature">Applicant Signature (Touch / Upload)</strong>
-                <div class="banner-controls">
-                  <button id="toggleSigModeBtn" class="btn-secondary btn-sm" type="button">Switch to Draw</button>
-                  <button id="sampleSigBtn" class="btn-secondary btn-sm" type="button" data-i18n="btnSampleSig">Sample Sig</button>
+                <div class="actions-row" style="justify-content:flex-end;">
+                  <button class="btn-primary wiz-next" data-next="2" type="button" data-i18n="wizNext1">Next: Personal Details →</button>
                 </div>
               </div>
-              <div id="sigUploadWrap">
-                <input id="inSigFile" type="file" accept="image/*" />
-              </div>
-              <div id="sigDrawWrap" class="hidden">
-                <canvas id="inSigPad" class="sig-pad" width="460" height="110"></canvas>
-                <div class="actions-row" style="margin-top:6px;">
-                  <button id="clearInSigBtn" class="btn-secondary btn-sm" type="button" data-i18n="btnClear">Clear</button>
+            </div>
+
+            <!-- STEP 2: Personal Details -->
+            <div class="wizard-pane" data-step="2">
+              <div class="stack-form">
+                <div class="row-2">
+                  <label>
+                    <span data-i18n="lblName">Applicant Name (Synthetic)</span>
+                    <input id="inName" type="text" data-i18n-placeholder="phName" placeholder="hal. Juan Dela Cruz (Sample)" required />
+                  </label>
+                  <label>
+                    <span data-i18n="lblBirthDate">Birth Date</span>
+                    <input id="inBirthDate" type="date" value="1998-05-15" required />
+                  </label>
+                </div>
+
+                <label>
+                  <span data-i18n="lblAddress">Address (Synthetic)</span>
+                  <input id="inAddress" type="text" data-i18n-placeholder="phAddress" placeholder="hal. 123 Sample St., Purok 2" required />
+                </label>
+
+                <div class="row-3">
+                  <label>
+                    <span data-i18n="lblSex">Sex</span>
+                    <select id="inSex" required>
+                      <option value="Male" data-i18n="optMale">Male</option>
+                      <option value="Female" data-i18n="optFemale">Female</option>
+                      <option value="Prefer not to say" data-i18n="optNoSay">Prefer not to say</option>
+                    </select>
+                  </label>
+                  <label>
+                    <span data-i18n="lblCivilStatus">Marital / Civil Status</span>
+                    <select id="inCivilStatus" required>
+                      <option value="Single" data-i18n="optSingle">Single</option>
+                      <option value="Married" data-i18n="optMarried">Married</option>
+                      <option value="Widowed" data-i18n="optWidowed">Widowed</option>
+                      <option value="Separated" data-i18n="optSeparated">Separated</option>
+                    </select>
+                  </label>
+                  <label>
+                    <span data-i18n="lblReligion">Religion</span>
+                    <input id="inReligion" type="text" list="religionList" data-i18n-placeholder="phReligion" placeholder="e.g. Roman Catholic" value="Roman Catholic" required />
+                  </label>
+                </div>
+                <datalist id="religionList">
+                  <option value="Roman Catholic"></option>
+                  <option value="Islam"></option>
+                  <option value="Iglesia ni Cristo"></option>
+                  <option value="Protestant / Christian"></option>
+                  <option value="Prefer not to say"></option>
+                </datalist>
+
+                <div class="actions-row" style="justify-content:space-between;">
+                  <button class="btn-secondary wiz-prev" data-prev="1" type="button" data-i18n="wizBack">← Back</button>
+                  <button class="btn-primary wiz-next" data-next="3" type="button" data-i18n="wizNext2">Next: ID &amp; Signature →</button>
                 </div>
               </div>
-              <img id="inSigPreview" class="sig-preview hidden" alt="Signature preview" />
             </div>
 
-            <!-- RA 10173 Data Privacy Consent -->
-            <div class="privacy-box">
-              <div class="upload-top">
-                <strong data-i18n="privacyTitle">Data Privacy Act Consent (RA 10173)</strong>
+            <!-- STEP 3: Mock ID & Applicant Signature -->
+            <div class="wizard-pane" data-step="3">
+              <div class="stack-form">
+                <!-- Mock ID Upload / Sample Loader -->
+                <div class="upload-box">
+                  <div class="upload-top">
+                    <strong data-i18n="lblIdUpload">Mock ID &amp; Proof of Residency Check</strong>
+                    <button id="loadSampleIdBtn" class="btn-secondary btn-sm" type="button" data-i18n="btnLoadSample">Load Sample Mock ID</button>
+                  </div>
+                  <input id="inIdFile" type="file" accept="image/*,.pdf" />
+                  <div id="idCheckResult" class="id-result hidden"></div>
+                </div>
+
+                <!-- Adaptive Applicant Signature -->
+                <div class="signature-box">
+                  <div class="upload-top">
+                    <strong data-i18n="lblSignature">Applicant Signature (Touch / Upload)</strong>
+                    <div class="banner-controls">
+                      <button id="toggleSigModeBtn" class="btn-secondary btn-sm" type="button">Switch to Draw</button>
+                      <button id="sampleSigBtn" class="btn-secondary btn-sm" type="button" data-i18n="btnSampleSig">Sample Sig</button>
+                    </div>
+                  </div>
+                  <div id="sigUploadWrap">
+                    <input id="inSigFile" type="file" accept="image/*" />
+                  </div>
+                  <div id="sigDrawWrap" class="hidden">
+                    <canvas id="inSigPad" class="sig-pad" width="460" height="110"></canvas>
+                    <div class="actions-row" style="margin-top:6px;">
+                      <button id="clearInSigBtn" class="btn-secondary btn-sm" type="button" data-i18n="btnClear">Clear</button>
+                    </div>
+                  </div>
+                  <img id="inSigPreview" class="sig-preview hidden" alt="Signature preview" />
+                </div>
+
+                <div class="actions-row" style="justify-content:space-between;">
+                  <button class="btn-secondary wiz-prev" data-prev="2" type="button" data-i18n="wizBack">← Back</button>
+                  <button class="btn-primary wiz-next" data-next="4" type="button" data-i18n="wizNext3">Next: Privacy &amp; Submit →</button>
+                </div>
               </div>
-              <label class="checkbox-inline">
-                <input id="inPrivacyConsent" type="checkbox" required />
-                <span data-i18n="privacyNotice">Sumasang-ayon ako na i-process ng barangay ang aking (synthetic) personal information para sa clearance pre-screening at queue assignment alinsunod sa Data Privacy Act of 2012 (Republic Act No. 10173).</span>
-              </label>
-              <details class="privacy-details">
-                <summary data-i18n="privacySummary">Ano ang sakop ng RA 10173? (Pindutin para mabasa)</summary>
-                <ul class="privacy-points">
-                  <li><strong data-i18n="privacyPt1Lbl">Para sa clearance lang:</strong> <span data-i18n="privacyPt1Body">Gagamitin lang ang info para sa clearance screening at queue ticket.</span></li>
-                  <li><strong data-i18n="privacyPt2Lbl">Walang pagpasa sa iba:</strong> <span data-i18n="privacyPt2Body">Hindi ibebenta o ipapasa sa iba outside the barangay clearance flow.</span></li>
-                  <li><strong data-i18n="privacyPt3Lbl">May officer at karapatan mo:</strong> <span data-i18n="privacyPt3Body">Officer ang magve-verify, at pwede mong ipa-correct o i-withdraw ang request.</span></li>
-                </ul>
-              </details>
             </div>
 
-            <!-- Security Guardrails Row -->
-            <div class="security-bar">
-              <label class="checkbox-inline">
-                <input id="inCaptcha" type="checkbox" checked />
-                <span data-i18n="captchaLbl">reCAPTCHA v3 verified (mock)</span>
-              </label>
-              <span id="armorStatus" class="pill pill-ok" data-i18n="armorReady">🛡️ Model Armor: Ready</span>
+            <!-- STEP 4: Privacy Consent & Final Submit -->
+            <div class="wizard-pane" data-step="4">
+              <div class="stack-form">
+                <!-- RA 10173 Data Privacy Consent -->
+                <div class="privacy-box">
+                  <div class="upload-top">
+                    <strong data-i18n="privacyTitle">Data Privacy Act Consent (RA 10173)</strong>
+                  </div>
+                  <label class="checkbox-inline">
+                    <input id="inPrivacyConsent" type="checkbox" required />
+                    <span data-i18n="privacyNotice">Sumasang-ayon ako na i-process ng barangay ang aking (synthetic) personal information para sa clearance pre-screening at queue assignment alinsunod sa Data Privacy Act of 2012 (Republic Act No. 10173).</span>
+                  </label>
+                  <details class="privacy-details">
+                    <summary data-i18n="privacySummary">Ano ang sakop ng RA 10173? (Pindutin para mabasa)</summary>
+                    <ul class="privacy-points">
+                      <li><strong data-i18n="privacyPt1Lbl">Para sa clearance lang:</strong> <span data-i18n="privacyPt1Body">Gagamitin lang ang info para sa clearance screening at queue ticket.</span></li>
+                      <li><strong data-i18n="privacyPt2Lbl">Walang pagpasa sa iba:</strong> <span data-i18n="privacyPt2Body">Hindi ibebenta o ipapasa sa iba outside the barangay clearance flow.</span></li>
+                      <li><strong data-i18n="privacyPt3Lbl">May officer at karapatan mo:</strong> <span data-i18n="privacyPt3Body">Officer ang magve-verify, at pwede mong ipa-correct o i-withdraw ang request.</span></li>
+                    </ul>
+                  </details>
+                </div>
+
+                <!-- Security Guardrails Row -->
+                <div class="security-bar">
+                  <label class="checkbox-inline">
+                    <input id="inCaptcha" type="checkbox" checked />
+                    <span data-i18n="captchaLbl">reCAPTCHA v3 verified (mock)</span>
+                  </label>
+                  <span id="armorStatus" class="pill pill-ok" data-i18n="armorReady">🛡️ Model Armor: Ready</span>
+                </div>
+
+                <div class="actions-row" style="justify-content:space-between;">
+                  <button class="btn-secondary wiz-prev" data-prev="3" type="button" data-i18n="wizBack">← Back</button>
+                  <div class="actions-row">
+                    <button id="screenBtn" class="btn-secondary" type="button" data-i18n="btnScreen">Pre-Screen with AI</button>
+                    <button id="submitAppBtn" class="btn-primary" type="submit" data-i18n="btnSubmit">Submit &amp; Get Queue Ticket</button>
+                  </div>
+                </div>
+              </div>
             </div>
 
             <div id="onlineFormError" class="form-error hidden" role="alert"></div>
-
-            <div class="actions-row">
-              <button id="screenBtn" class="btn-secondary" type="button" data-i18n="btnScreen">Pre-Screen with AI</button>
-              <button id="submitAppBtn" class="btn-primary" type="submit" data-i18n="btnSubmit">Submit &amp; Get Queue Ticket</button>
-            </div>
           </form>
         </div>
 
@@ -263,16 +307,16 @@
           <div class="row-2">
             <label>
               <span data-i18n="lblName">Applicant Name (Synthetic)</span>
-              <input id="kioskName" type="text" class="input-lg" placeholder="e.g. Maria Santos (Sample)" required />
+              <input id="kioskName" type="text" class="input-lg" data-i18n-placeholder="phKioskName" placeholder="e.g. Maria Santos (Sample)" required />
             </label>
             <label>
               <span data-i18n="lblPurpose">Purpose</span>
               <select id="kioskPurpose" class="input-lg" required>
-                <option value="Employment (Local)">Employment (Local)</option>
-                <option value="Employment (Abroad / OFW)">Employment (Abroad / OFW)</option>
-                <option value="Bank / Financial Account">Bank / Financial Account</option>
-                <option value="Postal / National ID">Postal / National ID</option>
-                <option value="Small Business Permit">Small Business Permit</option>
+                <option value="Employment (Local)" data-i18n="optEmpLocal">Employment (Local)</option>
+                <option value="Employment (Abroad / OFW)" data-i18n="optEmpAbroad">Employment (Abroad / OFW)</option>
+                <option value="Bank / Financial Account" data-i18n="optBank">Bank / Financial Account</option>
+                <option value="Postal / National ID" data-i18n="optId">Postal / National ID</option>
+                <option value="Small Business Permit" data-i18n="optBiz">Small Business Permit</option>
               </select>
             </label>
           </div>
@@ -280,7 +324,7 @@
           <div class="row-2">
             <label>
               <span data-i18n="lblAddress">Address (Synthetic)</span>
-              <input id="kioskAddress" type="text" class="input-lg" placeholder="e.g. 123 Sample St., Purok 2" required />
+              <input id="kioskAddress" type="text" class="input-lg" data-i18n-placeholder="phAddress" placeholder="e.g. 123 Sample St., Purok 2" required />
             </label>
             <label>
               <span data-i18n="lblBirthDate">Birth Date</span>
@@ -292,18 +336,18 @@
             <label>
               <span data-i18n="lblSex">Sex</span>
               <select id="kioskSex" class="input-lg" required>
-                <option value="Male">Male</option>
-                <option value="Female">Female</option>
-                <option value="Prefer not to say">Prefer not to say</option>
+                <option value="Male" data-i18n="optMale">Male</option>
+                <option value="Female" data-i18n="optFemale">Female</option>
+                <option value="Prefer not to say" data-i18n="optNoSay">Prefer not to say</option>
               </select>
             </label>
             <label>
               <span data-i18n="lblCivilStatus">Marital / Civil Status</span>
               <select id="kioskCivilStatus" class="input-lg" required>
-                <option value="Single">Single</option>
-                <option value="Married">Married</option>
-                <option value="Widowed">Widowed</option>
-                <option value="Separated">Separated</option>
+                <option value="Single" data-i18n="optSingle">Single</option>
+                <option value="Married" data-i18n="optMarried">Married</option>
+                <option value="Widowed" data-i18n="optWidowed">Widowed</option>
+                <option value="Separated" data-i18n="optSeparated">Separated</option>
               </select>
             </label>
             <label>

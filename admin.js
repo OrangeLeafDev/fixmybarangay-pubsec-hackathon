@@ -42,6 +42,31 @@ const I18N_ADMIN = {
     btnExportCsv: "⬇ I-export ang CSV",
     thService: "Serbisyo",
     thProcessed: "Petsa",
+    qrAdminTitle: "📱 Staff QR Tools (Ticket Scan & Poster)",
+    qrAdminPill: "Mabilisang Lookup",
+    btnQrLookup: "📷 I-scan / Hanapin ang Ticket",
+    btnQrSimLatest: "I-simulate ang Scan (Latest)",
+    qrPosterHint: "Kailangan ng Barangay Hall QR poster? Ibahagi ang index.html?mode=online&channel=qr",
+    btnOpenQrPoster: "🖨️ Buksan ang QR Poster",
+    phWalkinName: "Pangalan ng Aplikante (Synthetic)",
+    phWalkinAddress: "Tirahan (hal. 123 Sample St.)",
+    phWalkinReligion: "Relihiyon (hal. Roman Catholic)",
+    phArchiveSearch: "Maghanap ng pangalan, ticket, o address...",
+    phQrTicket: "I-scan / ilagay ang ticket code (hal. BC-021)",
+    optAllServices: "Lahat ng Serbisyo",
+    optMale: "Lalaki",
+    optFemale: "Babae",
+    optNoSay: "Ayaw sabihin",
+    optSingle: "Walang asawa",
+    optMarried: "Kasal",
+    optWidowed: "Balo",
+    optSeparated: "Hiwalay",
+    offConfirmLbl: "Nasuri ko nang personal ang ID at kumpirmadong tugma sa aplikante",
+    offConfirmErr: "Paki-check muna ang ID visual confirmation bago i-approve.",
+    btnCallCounter: "Tawagin sa Counter",
+    btnApproveDraft: "✓ I-verify at I-issue ang Draft",
+    btnReturnInc: "↩ Ibalik (Kulang)",
+    btnPrintPdf: "🖨️ I-print / I-save ang Draft PDF",
     lockedPill: "🔒 Naka-lock",
     unlockedPill: "🔓 Na-verify ang Officer"
   },
@@ -81,6 +106,31 @@ const I18N_ADMIN = {
     btnExportCsv: "⬇ Export CSV",
     thService: "Service",
     thProcessed: "Processed",
+    qrAdminTitle: "📱 Staff QR Tools (Ticket Scan & Poster)",
+    qrAdminPill: "Counter Fast-Lookup",
+    btnQrLookup: "📷 Scan / Lookup Ticket",
+    btnQrSimLatest: "Simulate Scan (Latest)",
+    qrPosterHint: "Need a Barangay Hall poster? Share index.html?mode=online&channel=qr",
+    btnOpenQrPoster: "🖨️ Open Printable QR Poster",
+    phWalkinName: "Applicant Name (Synthetic)",
+    phWalkinAddress: "Address (e.g. 123 Sample St.)",
+    phWalkinReligion: "Religion (e.g. Roman Catholic)",
+    phArchiveSearch: "Search name, ticket, or address...",
+    phQrTicket: "Scan / enter ticket code (e.g. BC-021)",
+    optAllServices: "All Services",
+    optMale: "Male",
+    optFemale: "Female",
+    optNoSay: "Prefer not to say",
+    optSingle: "Single",
+    optMarried: "Married",
+    optWidowed: "Widowed",
+    optSeparated: "Separated",
+    offConfirmLbl: "I visually inspected the ID and confirm it matches the applicant",
+    offConfirmErr: "Please confirm you visually inspected the ID before approving.",
+    btnCallCounter: "Call to Counter",
+    btnApproveDraft: "✓ Human Verify & Issue Draft",
+    btnReturnInc: "↩ Return (Incomplete)",
+    btnPrintPdf: "🖨️ Print / Save Draft PDF",
     lockedPill: "🔒 Locked",
     unlockedPill: "🔓 Officer Verified"
   }
@@ -91,6 +141,10 @@ function applyI18n() {
   document.querySelectorAll("[data-i18n]").forEach(el => {
     const key = el.getAttribute("data-i18n");
     if (dict[key]) el.textContent = dict[key];
+  });
+  document.querySelectorAll("[data-i18n-placeholder]").forEach(el => {
+    const key = el.getAttribute("data-i18n-placeholder");
+    if (dict[key]) el.placeholder = dict[key];
   });
   document.querySelectorAll(".lang-opt").forEach(btn => {
     btn.classList.toggle("active", btn.dataset.lang === currentLang);
@@ -232,13 +286,13 @@ function renderOfficerReview(ticketId, fromArchive = false) {
     </div>
     <label class="checkbox-inline" style="margin:8px 0;">
       <input id="offIdConfirmed" type="checkbox" ${item.officerApproved ? "checked" : ""} />
-      <span>I visually inspected the ID and confirm it matches the applicant</span>
+      <span>${esc(I18N_ADMIN[currentLang].offConfirmLbl)}</span>
     </label>
     <div id="offConfirmErr" class="form-error hidden"></div>
     <div class="actions-row" style="margin:10px 0;">
-      <button id="offServeBtn" class="btn-secondary btn-sm" type="button">Call to Counter</button>
-      <button id="offApproveBtn" class="btn-primary btn-sm" type="button">✓ Human Verify &amp; Issue Draft</button>
-      <button id="offReturnBtn" class="btn-danger btn-sm" type="button">↩ Return (Incomplete)</button>
+      <button id="offServeBtn" class="btn-secondary btn-sm" type="button">${esc(I18N_ADMIN[currentLang].btnCallCounter)}</button>
+      <button id="offApproveBtn" class="btn-primary btn-sm" type="button">${esc(I18N_ADMIN[currentLang].btnApproveDraft)}</button>
+      <button id="offReturnBtn" class="btn-danger btn-sm" type="button">${esc(I18N_ADMIN[currentLang].btnReturnInc)}</button>
     </div>
     <div id="clearancePreview"></div>
   `;
@@ -247,7 +301,7 @@ function renderOfficerReview(ticketId, fromArchive = false) {
   document.getElementById("offApproveBtn").onclick = () => {
     const err = document.getElementById("offConfirmErr");
     if (!document.getElementById("offIdConfirmed").checked) {
-      err.textContent = "Please confirm you visually inspected the ID before approving.";
+      err.textContent = I18N_ADMIN[currentLang].offConfirmErr;
       err.classList.remove("hidden");
       return;
     }
@@ -268,7 +322,7 @@ function renderOfficerReview(ticketId, fromArchive = false) {
         <p class="muted" style="margin-top:14px;">Verified by: Officer (Human-in-the-Loop) · Ticket ${esc(item.id)}</p>
       </div>
       <div class="actions-row" style="margin-top:10px;">
-        <button class="btn-secondary btn-sm" type="button" onclick="window.print()">🖨️ Print / Save Draft PDF</button>
+        <button class="btn-secondary btn-sm" type="button" onclick="window.print()">${esc(I18N_ADMIN[currentLang].btnPrintPdf)}</button>
       </div>
     `;
   }
@@ -325,6 +379,39 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("archiveSearch")?.addEventListener("input", renderArchiveTable);
   document.getElementById("archiveServiceFilter")?.addEventListener("change", renderArchiveTable);
   document.getElementById("exportArchiveBtn")?.addEventListener("click", exportArchiveCsv);
+
+  function lookupTicketCode(rawCode) {
+    const code = (rawCode || "").trim().toUpperCase();
+    const msg = document.getElementById("qrLookupMsg");
+    if (!code) return;
+    const q = BarangayStore.loadQueue();
+    const arch = BarangayStore.loadArchive();
+    const foundQ = q.find(i => i.id.toUpperCase() === code);
+    const foundA = arch.find(i => i.id.toUpperCase() === code);
+    if (foundQ) {
+      renderOfficerReview(foundQ.id, false);
+      msg.textContent = `✓ Loaded active ticket ${foundQ.id} (${foundQ.name}) for Officer Verification.`;
+    } else if (foundA) {
+      renderOfficerReview(foundA.id, true);
+      msg.textContent = `✓ Loaded archived ticket ${foundA.id} (${foundA.name}) from Application History.`;
+    } else {
+      msg.textContent = `✗ Ticket "${code}" not found in active queue or history.`;
+    }
+  }
+
+  document.getElementById("qrLookupForm")?.addEventListener("submit", e => {
+    e.preventDefault();
+    lookupTicketCode(document.getElementById("qrTicketInput").value);
+  });
+
+  document.getElementById("qrSimLatestBtn")?.addEventListener("click", () => {
+    const q = BarangayStore.loadQueue();
+    const target = [...q].reverse().find(i => i.stage !== "Completed") || q[q.length - 1];
+    if (target) {
+      document.getElementById("qrTicketInput").value = target.id;
+      lookupTicketCode(target.id);
+    }
+  });
 
   document.getElementById("walkinForm").addEventListener("submit", e => {
     e.preventDefault();

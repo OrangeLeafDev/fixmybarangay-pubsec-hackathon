@@ -9,6 +9,7 @@ let sigDrawMode = window.matchMedia && window.matchMedia("(pointer: coarse)").ma
 let pendingSubmission = null;
 let splashAge = "adult";
 let splashService = "Barangay Clearance";
+let currentWizardStep = 1;
 
 const I18N = {
   taglish: {
@@ -113,6 +114,28 @@ const I18N = {
     svc2Sub: "Tindahan at business permit · Counter 2",
     svc3Sub: "Patunay ng tirahan, school/ayuda · Counter 3",
     splashContinue: "Magpatuloy sa Form →",
+    wizStep1: "Pakay",
+    wizStep2: "Detalye",
+    wizStep3: "ID & Lagda",
+    wizStep4: "Consent",
+    wizBack: "← Bumalik",
+    wizNext1: "Susunod: Detalye →",
+    wizNext2: "Susunod: ID at Lagda →",
+    wizNext3: "Susunod: Privacy at Submit →",
+    optEmpLocal: "Trabaho (Lokal)",
+    optEmpAbroad: "Trabaho (Abroad / OFW)",
+    optBank: "Bangko / Pinansyal",
+    optId: "Postal / National ID",
+    optBiz: "Business Permit",
+    optMale: "Lalaki",
+    optFemale: "Babae",
+    optNoSay: "Ayaw sabihin",
+    optSingle: "Walang asawa",
+    optMarried: "Kasal",
+    optWidowed: "Balo",
+    optSeparated: "Hiwalay",
+    phReligion: "hal. Roman Catholic",
+    phKioskName: "hal. Maria Santos (Sample)",
     greeting: "Magandang araw po! Ano po ang kailangan ninyong clearance today? Pwede po kayo mag-Taglish or English."
   },
   en: {
@@ -217,6 +240,28 @@ const I18N = {
     svc2Sub: "Sari-sari store, local business permits · Counter 2",
     svc3Sub: "Proof of address, school/aid requirements · Counter 3",
     splashContinue: "Continue to Application Form →",
+    wizStep1: "Purpose",
+    wizStep2: "Details",
+    wizStep3: "ID & Sign",
+    wizStep4: "Consent",
+    wizBack: "← Back",
+    wizNext1: "Next: Personal Details →",
+    wizNext2: "Next: ID & Signature →",
+    wizNext3: "Next: Privacy & Submit →",
+    optEmpLocal: "Employment (Local)",
+    optEmpAbroad: "Employment (Abroad / OFW)",
+    optBank: "Bank / Financial Account",
+    optId: "Postal / National ID",
+    optBiz: "Small Business Permit",
+    optMale: "Male",
+    optFemale: "Female",
+    optNoSay: "Prefer not to say",
+    optSingle: "Single",
+    optMarried: "Married",
+    optWidowed: "Widowed",
+    optSeparated: "Separated",
+    phReligion: "e.g. Roman Catholic",
+    phKioskName: "e.g. Maria Santos (Sample)",
     greeting: "Good day! How can we help with your Barangay Clearance today? Feel free to write in English or Taglish."
   }
 };
@@ -282,7 +327,18 @@ function renderTicket(item) {
     <div class="ticket-num">${esc(item.id)}</div>
     <div><strong>${esc(item.counter)} — ${esc(item.service)}</strong></div>
     <div class="muted">Status: <strong>${esc(item.stage)}</strong> · Est. wait: ~6 mins (simulated)</div>
-    <p class="muted" style="margin-top:8px;">All information and queue estimates are simulated. Pending barangay officer verification on the Staff portal.</p>
+    <div style="margin:10px auto 4px;width:96px;padding:6px;background:#fff;border:1px solid #cbd5e1;border-radius:8px;">
+      <svg viewBox="0 0 60 60" width="80" height="80" role="img" aria-label="Ticket QR ${esc(item.id)}">
+        <rect width="60" height="60" fill="#fff"/>
+        <rect x="4" y="4" width="14" height="14" fill="#111"/><rect x="7" y="7" width="8" height="8" fill="#fff"/><rect x="9" y="9" width="4" height="4" fill="#111"/>
+        <rect x="42" y="4" width="14" height="14" fill="#111"/><rect x="45" y="7" width="8" height="8" fill="#fff"/><rect x="47" y="9" width="4" height="4" fill="#111"/>
+        <rect x="4" y="42" width="14" height="14" fill="#111"/><rect x="7" y="45" width="8" height="8" fill="#fff"/><rect x="9" y="47" width="4" height="4" fill="#111"/>
+        <rect x="24" y="8" width="6" height="6" fill="#111"/><rect x="24" y="22" width="12" height="6" fill="#111"/>
+        <rect x="30" y="34" width="8" height="8" fill="#111"/><rect x="44" y="28" width="10" height="6" fill="#111"/>
+        <rect x="22" y="44" width="10" height="10" fill="#111"/><rect x="42" y="44" width="12" height="10" fill="#111"/>
+      </svg>
+    </div>
+    <div class="muted">Show this Ticket QR at ${esc(item.counter)} for instant staff lookup.</div>
   `;
 }
 
@@ -406,6 +462,79 @@ function getMissingOnlineFields() {
   return missing;
 }
 
+function setWizardStep(step) {
+  currentWizardStep = step;
+  showFormError("onlineFormError", "");
+  document.querySelectorAll(".wizard-pane").forEach(p => {
+    p.classList.toggle("active", Number(p.dataset.step) === step);
+  });
+  document.querySelectorAll(".wizard-step").forEach(ind => {
+    const n = Number(ind.dataset.stepInd);
+    ind.classList.toggle("active", n === step);
+    ind.classList.toggle("done", n < step);
+  });
+}
+
+function validateWizardStep(step) {
+  showFormError("onlineFormError", "");
+  if (step === 1) {
+    const notes = document.getElementById("inNotes").value.trim();
+    const armor = checkModelArmor(notes);
+    const pill = document.getElementById("armorStatus");
+    if (!armor.ok) {
+      pill.className = "pill pill-danger";
+      pill.textContent = I18N[currentLang].armorBlocked;
+      addChat(armor.reason, "warn");
+      showFormError("onlineFormError", armor.reason);
+      return false;
+    }
+    if (!notes) {
+      showFormError(
+        "onlineFormError",
+        currentLang === "taglish"
+          ? "Pakisulat po ang maikling residency / purpose note bago magpatuloy."
+          : "Please enter a brief residency / purpose note before continuing."
+      );
+      return false;
+    }
+  } else if (step === 2) {
+    const name = document.getElementById("inName").value.trim();
+    const address = document.getElementById("inAddress").value.trim();
+    const birthDate = document.getElementById("inBirthDate").value;
+    const religion = document.getElementById("inReligion").value.trim();
+    if (!name || !address || !birthDate || !religion) {
+      showFormError(
+        "onlineFormError",
+        currentLang === "taglish"
+          ? "Pakikumpleto po ang Name, Address, Birth Date, at Religion bago magpatuloy."
+          : "Please complete Name, Address, Birth Date, and Religion before continuing."
+      );
+      return false;
+    }
+  } else if (step === 3) {
+    const sigUrl = sigDrawMode ? onlineSigPad.toDataUrl() : onlineSigDataUrl;
+    if (!mockIdData) {
+      showFormError(
+        "onlineFormError",
+        currentLang === "taglish"
+          ? "Kailangan po munang mag-upload ng Mock ID (o pindutin ang 'Load Sample Mock ID')."
+          : "Please upload a Mock ID or click 'Load Sample Mock ID' first."
+      );
+      return false;
+    }
+    if (!sigUrl) {
+      showFormError(
+        "onlineFormError",
+        currentLang === "taglish"
+          ? "Kailangan po munang maglagay ng Signature (gumuhit, mag-upload, o pindutin ang 'Sample Sig')."
+          : "Please provide a Signature (draw, upload, or click 'Sample Sig') first."
+      );
+      return false;
+    }
+  }
+  return true;
+}
+
 function resetOnlineForm() {
   document.getElementById("conciergeForm").reset();
   mockIdData = null;
@@ -420,7 +549,8 @@ function resetOnlineForm() {
   showFormError("onlineFormError", "");
   const pill = document.getElementById("armorStatus");
   pill.className = "pill pill-ok";
-  pill.textContent = "🛡️ Model Armor: Ready";
+  pill.textContent = I18N[currentLang].armorReady;
+  setWizardStep(1);
 }
 
 function handleConciergeChat(rawText) {
@@ -602,6 +732,18 @@ document.addEventListener("DOMContentLoaded", () => {
   });
   document.getElementById("openGuideBtn").addEventListener("click", () => {
     splashEl.classList.remove("hidden");
+  });
+
+  // Step-by-step Wizard Navigation
+  document.querySelectorAll(".wiz-next").forEach(btn => {
+    btn.addEventListener("click", () => {
+      if (validateWizardStep(currentWizardStep)) {
+        setWizardStep(Number(btn.dataset.next));
+      }
+    });
+  });
+  document.querySelectorAll(".wiz-prev").forEach(btn => {
+    btn.addEventListener("click", () => setWizardStep(Number(btn.dataset.prev)));
   });
 
   document.getElementById("chatSendBtn").addEventListener("click", () => {

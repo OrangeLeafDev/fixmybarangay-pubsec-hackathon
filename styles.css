@@ -507,3 +507,46 @@ input:focus, select:focus, textarea:focus {
   color: var(--warn-text);
   font-size: 0.82rem;
 }
+
+/* Step-by-step Concierge Wizard */
+.wizard-steps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-bottom: 6px;
+}
+.wizard-step {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: #f8fafc;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+.wizard-step span {
+  width: 20px; height: 20px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  color: var(--text);
+  display: grid; place-items: center;
+  font-size: 0.72rem;
+  flex-shrink: 0;
+}
+.wizard-step.active {
+  border-color: var(--primary);
+  background: var(--info-bg);
+  color: var(--info-text);
+}
+.wizard-step.active span { background: var(--primary); color: #fff; }
+.wizard-step.done {
+  border-color: #a7f3d0;
+  background: var(--ok-bg);
+  color: var(--ok-text);
+}
+.wizard-step.done span { background: #10b981; color: #fff; }
+.wizard-pane { display: none; }
+.wizard-pane.active { display: block; animation: panelFade 0.16s ease-out; }
